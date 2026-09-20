@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.01 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <style>
 :root{
@@ -94,6 +94,36 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 .notice{border:1px solid rgba(246,198,91,.18);background:rgba(246,198,91,.05);border-radius:14px;padding:12px 14px;font-size:10px;color:#d5bd88;line-height:1.5;margin-top:15px}
 .modal{position:fixed;inset:0;background:rgba(2,7,13,.74);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:22px;z-index:100}.modal.open{display:flex}.modal-card{width:min(720px,100%);max-height:85vh;overflow:auto;border-radius:24px;border:1px solid var(--line2);background:#0b1726;box-shadow:0 40px 120px rgba(0,0,0,.55);padding:26px;position:relative}.close{position:absolute;right:15px;top:13px;background:transparent;color:#9fb1c6;border:0;font-size:22px}.modal-card h2{margin:10px 0 8px}.modal-card p,.modal-card li{font-size:12px;color:#9eb0c5;line-height:1.65}
 .footer-note{text-align:center;color:#52657c;font-size:9px;margin-top:40px}
+.preview-ribbon{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(94,234,212,.2);background:rgba(94,234,212,.06);color:#8ff3df;border-radius:999px;padding:7px 10px;font-size:9px;letter-spacing:.11em;font-weight:800}
+.preview-ribbon:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.intel-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.intel-cell{border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:15px;padding:12px 14px;min-height:70px}
+.intel-cell small{display:block;color:#6f849d;font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.intel-cell strong{font-size:12px;color:#eaf3ff}.intel-cell span{font-size:10px;color:#7188a1}
+.authority-row{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 0}
+.authority{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 9px;font-size:8px;font-weight:850;letter-spacing:.08em;border:1px solid}
+.authority:before{content:"";width:5px;height:5px;border-radius:50%}
+.authority.cla{color:#9beac4;border-color:rgba(57,217,138,.2);background:rgba(57,217,138,.06)}.authority.cla:before{background:var(--green)}
+.authority.law{color:#9fcaff;border-color:rgba(84,169,255,.22);background:rgba(84,169,255,.07)}.authority.law:before{background:var(--blue)}
+.authority.policy{color:#e9c985;border-color:rgba(246,198,91,.2);background:rgba(246,198,91,.06)}.authority.policy:before{background:var(--amber)}
+.authority.interp{color:#c1aecf;border-color:rgba(191,156,220,.2);background:rgba(191,156,220,.06)}.authority.interp:before{background:#bd9cdb}
+.answer-tools{display:flex;gap:7px;margin-top:16px;flex-wrap:wrap}.answer-tools button{border:1px solid var(--line);background:rgba(255,255,255,.025);color:#9fb4cb;border-radius:10px;padding:8px 10px;font-size:9px}
+.source button{font-size:10px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;color:#8eabc9;background:rgba(255,255,255,.02);cursor:pointer}
+.source button:hover{border-color:rgba(92,169,255,.35);color:#b9dbff}
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.filter-row button{border:1px solid var(--line);background:rgba(255,255,255,.025);color:#8399b1;border-radius:999px;padding:7px 10px;font-size:9px}.filter-row button.active{color:#ddecff;border-color:rgba(84,169,255,.3);background:rgba(84,169,255,.08)}
+.saved-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.saved-panel{border-radius:20px;padding:20px}.saved-panel h3{margin:0 0 4px;font-size:17px}.saved-panel p{color:var(--muted);font-size:11px}.saved-list{display:grid;gap:8px;margin-top:14px}.saved-item{border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:13px;padding:12px;text-align:left;color:white}.saved-item strong{display:block;font-size:11px}.saved-item small{display:block;color:#738aa3;margin-top:4px;font-size:9px}
+.empty-mini{border:1px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:#667c94;font-size:10px;margin-top:14px}
+.article-drawer{position:fixed;right:0;top:0;height:100vh;width:min(520px,94vw);background:linear-gradient(180deg,#0b1828,#091422);border-left:1px solid var(--line2);box-shadow:-30px 0 100px rgba(0,0,0,.48);z-index:130;transform:translateX(105%);transition:transform .28s ease;padding:26px;overflow:auto}
+.article-drawer.open{transform:translateX(0)}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(2,7,13,.58);backdrop-filter:blur(5px);z-index:120;display:none}.drawer-backdrop.open{display:block}
+.drawer-close{position:absolute;right:18px;top:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#a8bacf;border-radius:11px;width:34px;height:34px}
+.article-head{padding:20px 4px 15px;border-bottom:1px solid var(--line)}.article-head h2{font-size:26px;margin:10px 0 6px;letter-spacing:-.035em}.article-head p{font-size:11px;color:#8298b1;line-height:1.6}
+.article-section{padding:17px 4px;border-bottom:1px solid var(--line)}.article-section h4{font-size:10px;letter-spacing:.12em;color:#6ca8e9;text-transform:uppercase;margin:0 0 9px}.article-section p,.article-section li{font-size:11px;color:#9cb0c6;line-height:1.65}
+.applicability{display:flex;gap:7px;flex-wrap:wrap}.applicability span{font-size:8px;border:1px solid var(--line);border-radius:999px;padding:6px 8px;color:#8ea6bf}
+.profile-badge{display:none;align-items:center;gap:7px;border:1px solid var(--line2);background:rgba(255,255,255,.03);border-radius:13px;padding:0 12px;height:40px;color:#9db2c8;font-size:10px}.profile-badge strong{color:#e9f4ff}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.trust-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.022)}.trust-card b{display:block;font-size:11px;margin-bottom:5px}.trust-card span{font-size:9px;color:#71879f;line-height:1.4}
+@media(max-width:900px){.intel-bar,.trust-grid{grid-template-columns:repeat(2,1fr)}.saved-grid{grid-template-columns:1fr}.profile-badge{display:none!important}}
+@media(max-width:620px){.intel-bar,.trust-grid{grid-template-columns:1fr}}
 @media(max-width:1180px){.cards{grid-template-columns:repeat(2,1fr)}.situations,.topics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){.app{display:block}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{grid-template-columns:repeat(3,1fr)}.side-bottom{display:none}.main{padding:20px}.hero{grid-template-columns:1fr}.metric-wrap{display:none}.ask-shell,.profile-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.nav{grid-template-columns:repeat(2,1fr)}.nav button{font-size:11px}.hero{padding:24px}.hero h2{font-size:33px}.cards,.situations,.topics{grid-template-columns:1fr}.topbar h1{font-size:27px}.top-actions .icon-btn{display:none}.main{padding:16px}.sidebar{padding:14px}.brand{padding-bottom:10px}}
@@ -109,15 +139,15 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="situations"><span class="ic">⚡</span>What happened?</button>
     <button data-view="topics"><span class="ic">▦</span>Explore rights</button>
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
-    <button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
+    <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.00 · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.01 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><button class="icon-btn" id="quickSearch">Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.01</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -130,7 +160,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
     <div class="metric-wrap"><div class="orbit"><div class="radar-dot a"></div><div class="radar-dot b"></div><div class="radar-dot c"></div><div class="orbit-core"><b>12</b><span>RIGHTS DOMAINS</span></div></div></div>
   </div>
-  <div class="section-head"><div><h3>High-impact rights</h3><span>Selected for day-to-day operations</span></div></div>
+  <div class="intel-bar">
+  <div class="intel-cell"><small>Agreement</small><strong>Spain Cockpit CLA 2025–2027</strong><br><span>Operational knowledge base</span></div>
+  <div class="intel-cell"><small>Personal scope</small><strong id="scopeSummary">FO · PMI</strong><br><span id="modelSummary">Standard / Full-time</span></div>
+  <div class="intel-cell"><small>Authority layer</small><strong>Source-separated</strong><br><span>CLA · Law · Policy · Interpretation</span></div>
+  <div class="intel-cell"><small>Knowledge mode</small><strong>Verified-first</strong><br><span>Direct answer → source → action</span></div>
+</div>
+<div class="section-head"><div><h3>High-impact rights</h3><span>Selected for day-to-day operations</span></div></div>
   <div class="cards" id="impact"></div>
   <div class="section-head"><div><h3>Explore by domain</h3><span>Direct answers first</span></div></div>
   <div class="topic-strip" id="topicStrip"></div>
@@ -144,7 +180,14 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
       <p>Use plain operational language. V1.00 matches your question against a verified high-frequency rule set and shows the source.</p>
       <textarea id="askInput" placeholder="e.g. Crew Control wants me to work tomorrow but it is a published OFF..."></textarea>
       <div class="actions"><button class="primary" id="analyze">Analyze situation</button></div>
-      <div class="quick" id="quickPrompts"></div>
+      <div class="filter-row" id="authorityFilter"><button class="active" data-filter="all">All sources</button><button data-filter="cla">CLA only</button><button data-filter="law">Spanish law</button><button data-filter="policy">Company policy</button></div>
+<div class="quick" id="quickPrompts"></div>
+<div class="trust-grid">
+  <div class="trust-card"><b>CLA VERIFIED</b><span>Directly grounded in the collective agreement.</span></div>
+  <div class="trust-card"><b>SPANISH LAW</b><span>Statutory right; current law should be checked when time-sensitive.</span></div>
+  <div class="trust-card"><b>COMPANY POLICY</b><span>Operational rule outside the CLA where available.</span></div>
+  <div class="trust-card"><b>INTERPRETATION</b><span>Reasoned application of multiple provisions.</span></div>
+</div>
       <div class="notice">V1.00 is a decision-support interface, not legal advice. For contested or high-stakes cases, verify the full CLA wording and applicable Spanish law.</div>
     </div>
     <div class="answer-panel glass" id="answer"><div class="answer-empty"><div><div class="answer-icon">✦</div><p>Your operational answer will appear here.</p></div></div></div>
@@ -167,6 +210,14 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   <div class="table-card glass"><table><thead><tr><th>Code</th><th>Meaning</th><th>Operational meaning</th><th>Source</th></tr></thead><tbody id="codeBody"></tbody></table></div>
 </section>
 
+<section class="view" id="view-saved">
+  <div class="section-head"><div><span class="chip">PERSONAL INTELLIGENCE</span><h2>Saved & recent</h2><p>Your operational history stays in this browser.</p></div></div>
+  <div class="saved-grid">
+    <div class="saved-panel glass"><h3>Saved answers</h3><p>Pin high-value rules for instant access.</p><div class="saved-list" id="savedList"></div></div>
+    <div class="saved-panel glass"><h3>Recent questions</h3><p>Jump back into your last CLA checks.</p><div class="saved-list" id="recentList"></div></div>
+  </div>
+</section>
+
 <section class="view" id="view-profile">
   <div class="profile-grid">
     <div class="profile-card glass">
@@ -184,11 +235,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.00 · Eurowings Europe Ltd. Spain Cockpit · Built for fast operational decisions</div>
+<div class="footer-note">CLA Intelligence V1.01 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Verified-first operational contract intelligence</div>
 </main>
 </div>
 
 <div class="modal" id="modal"><div class="modal-card"><button class="close" id="close">×</button><div id="modalContent"></div></div></div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="article-drawer" id="articleDrawer"><button class="drawer-close" id="drawerClose">×</button><div id="articleContent"></div></aside>
 
 <script>
 var TOPICS=[
@@ -211,6 +264,17 @@ var IMPACT=[
 {t:"Roster change",k:"±3h framework",d:"After publication, specific changes are allowed within the Article 18 framework; broader changes generally require agreement.",s:"CLA Art. 18"},
 {t:"Maximum duty block",k:"6 days",d:"From 1 Feb 2026 the normal maximum scheduled consecutive duty period is six days, subject to CLA exceptions/opt-in.",s:"CLA Art. 17(e)"}
 ];
+var ARTICLES={
+"CLA Art. 18":{title:"Article 18 — Changing of Duty Roster",authority:"CLA VERIFIED",summary:"Defines the post-publication roster-change framework, including limited movements of duty times, activity changes and the protection of a duty that has already been changed to OFF.",applies:["FO & CPT","Spain bases","Standard framework"],points:["Scheduled duty means the duty at roster publication.","Certain start/end changes are permitted within defined limits.","A duty changed to OFF after publication can only be changed back to duty with employee consent."],note:"Always compare against the version of the roster at publication."},
+"CLA Art. 18.1":{title:"Article 18.1 — Converting OFF Days",authority:"CLA VERIFIED",summary:"Regulates pre-publication reduction of CLA OFF limits, post-publication OFF purchase and compensation events.",applies:["FO & CPT","Full-time & part-time"],points:["Qualifying OFF purchase is compensated per event.","Full-time basic salary is used for percentage calculations even for part-time employees.","Specific roster markers and complaint windows apply."],note:"The exact compensation mechanism depends on how the OFF was changed."},
+"CLA Art. 22":{title:"Article 22 — OFF Days",authority:"CLA VERIFIED",summary:"Defines entitlement, assignment, Medical Day treatment and protection/regranting of OFF days.",applies:["FO & CPT","Spain bases"],points:["OFF entitlement is reduced in defined ways by leave/sickness periods.","Requested/minimum OFF has stronger protection.","Flight irregularities affecting OFF can trigger regranting rules."],note:"Wings Pattern has additional/superseding rules in Annex 30.9."},
+"CLA Art. 17":{title:"Article 17 — Duty Scheduling",authority:"CLA VERIFIED",summary:"Core roster-planning rules covering duty blocks, roster publication, nights out and scheduling stability.",applies:["FO & CPT","Spain bases"],points:["From 1 Feb 2026 the normal maximum scheduled consecutive duty period is six days.","Monthly duty rosters and previews have publication deadlines.","Nights-out planning is capped under the general framework."],note:"Check model-specific exceptions before applying a general limit."},
+"CLA Art. 13":{title:"Article 13 — Incapacity to Work",authority:"CLA VERIFIED",summary:"Sets notification, certification and company compensation rules for sickness/incapacity.",applies:["FO & CPT","Spain bases"],points:["Same-day notification is required.","Certificate rules differ by duration.","Company top-up changes across longer periods of incapacity."],note:"Family-care leave is not the same as the employee being sick."},
+"CLA Art. 12.2":{title:"Article 12.2 — Special Paid Leave",authority:"CLA + LAW",summary:"Links paid special leave to Spanish statutory entitlements and requires evidence and prompt notification.",applies:["FO & CPT","Spain bases","Statutory trigger required"],points:["Proof can be required.","Leave should be close to the triggering event.","Current Spanish law determines the precise entitlement for many family events."],note:"For time-sensitive family-care questions, current Spanish law must be verified."},
+"CLA Annex 30.4":{title:"Annex 30.4 — Annual Leave",authority:"CLA VERIFIED",summary:"Detailed annual-leave request and allocation system, including U1–U5, privilege ranking and U-OFF treatment.",applies:["FO & CPT","Full-time & part-time"],points:["U1–U5 are staged request periods.","Part-time employees participate in the same allocation process, with model-specific adjustments.","Qualifying Nov–Mar leave can receive linked U-OFF."],note:"Wings Pattern has additional rules for block leave."},
+"CLA Art. 24.2–24.8":{title:"Article 24 — Salary Framework",authority:"CLA VERIFIED",summary:"Classification, prior-experience recognition, basic salary, duty-time remuneration, allowances and salary tables.",applies:["FO & CPT","Spain bases"],points:["Basic salary and duty-time remuneration are separate components.","FDP and ADT have distinct crediting rules.","Salary-table step and employment percentage must be identified before auditing a payslip."],note:"Payslip audit will become automated in a later version."},
+"CLA Annex 30.9.3–30.9.4":{title:"Annex 30.9 — Wings Pattern Standby / Reserve",authority:"CLA VERIFIED",summary:"Wings Pattern-specific standby treatment and exclusion of Reserve duties.",applies:["Wings Pattern 95%"],points:["Standby may be planned under model-specific limits.","Reserve under Article 20 does not apply.","S1/S3/S5 are stated as no longer used for Wings Pattern."],note:"Do not apply standard Reserve rules to Wings Pattern."}
+};
 var RULES=[
 {id:"off",keys:["off","free day","day off","work tomorrow"],title:"Published OFF: check consent and the exact OFF type",status:"CLA VERIFIED",tone:"green",answer:"A published OFF is protected by the CLA change framework. If Eurowings wants to convert it into duty after publication, the exact mechanism matters: ordinary roster change, voluntary OFF purchase, requested O_M, or an operational delay affecting an OFF already reached.",matters:["Was the OFF already in the published roster?","Is it a requested OFF / O_M?","Are they asking you voluntarily to return the OFF?","Is this caused by a flight irregularity from duty already started?"],steps:["Check the roster marker and screenshot the published roster.","Ask Crew Control which CLA mechanism they are using.","If it is an OFF purchase, verify the compensation marker and amount.","If the marker is wrong, raise it within the applicable CLA deadline."],source:["CLA Art. 18","CLA Art. 18.1","CLA Art. 22"]},
 {id:"change",keys:["change roster","changed roster","crew control changed","roster change","earlier","later","3 hours"],title:"Roster changes after publication are limited",status:"CLA VERIFIED",tone:"green",answer:"The CLA allows defined post-publication changes, including specified movements of check-in/check-out within the Article 18 limits. A duty changed to OFF after publication can only be changed back to duty with the employee's consent.",matters:["What was published originally?","How many hours did check-in or check-out move?","Did the type of activity change?","Was the duty first changed to OFF?"],steps:["Compare the published roster with the new roster.","Record original and revised times.","Check whether the change fits Article 18(b).","If not, ask whether your agreement is required."],source:["CLA Art. 18(b)–(e)"]},
@@ -260,11 +324,25 @@ var SITUATIONS=[
 ["!","I received a warning","Check disciplinary classification, procedure and response rights.","disciplinary"]
 ];
 
+var activeAuthorityFilter="all";
+function authorityForRule(r){
+  var hasLaw=(r.source||[]).some(function(s){return /Spanish law|law/i.test(s)});
+  var hasPolicy=(r.source||[]).some(function(s){return /policy|Crew Guide|company/i.test(s)});
+  return hasLaw?"law":hasPolicy?"policy":"cla";
+}
+function authorityBadges(r){
+  var a=authorityForRule(r), html='<span class="authority cla">CLA</span>';
+  if(a==="law") html+='<span class="authority law">SPANISH LAW</span><span class="authority interp">INTERPRETATION</span>';
+  if(a==="policy") html+='<span class="authority policy">COMPANY POLICY</span>';
+  return html;
+}
+function getProfile(){try{return JSON.parse(localStorage.getItem("cla-profile")||"{}")}catch(e){return {}}}
+function currentModel(){return (getProfile().model||"Standard / Full-time")}
 function setView(name){
  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});
  document.querySelectorAll(".nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===name)});
  var el=document.getElementById("view-"+name);if(el)el.classList.add("active");
- var titles={home:"Your CLA, operationalized.",ask:"Ask the CLA.",situations:"Start with what happened.",topics:"Explore your rights.",codes:"Decode the roster.",profile:"Personalize CLA Intelligence."};
+ var titles={home:"Your CLA, operationalized.",ask:"Ask the CLA.",situations:"Start with what happened.",topics:"Explore your rights.",codes:"Decode the roster.",saved:"Your operational memory.",profile:"Personalize CLA Intelligence."};
  document.getElementById("title").textContent=titles[name]||"CLA Intelligence";
  window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -288,21 +366,65 @@ document.getElementById("codeSearch").addEventListener("input",function(){render
 var quick=["They want my OFF","Crew Control changed my roster","My wife needs medical care","My Medical expires soon","I have 11 nights out"];
 document.getElementById("quickPrompts").innerHTML=quick.map(function(x){return '<button>'+x+'</button>'}).join("");
 document.querySelectorAll("#quickPrompts button").forEach(function(b){b.addEventListener("click",function(){document.getElementById("askInput").value=b.textContent;analyze()})});
+document.querySelectorAll("#authorityFilter button").forEach(function(b){b.addEventListener("click",function(){
+ activeAuthorityFilter=b.dataset.filter;document.querySelectorAll("#authorityFilter button").forEach(function(x){x.classList.toggle("active",x===b)});
+})});
 
 function getRuleById(id){return RULES.find(function(r){return r.id===id})}
 function matchRule(text){
  var t=(text||"").toLowerCase(),best=null,score=0;
  RULES.forEach(function(r){var s=0;r.keys.forEach(function(k){if(t.indexOf(k)>=0)s+=k.length>7?3:1});if(s>score){score=s;best=r}});
- return best||{title:"I need a little more context",status:"GUIDED SEARCH",tone:"amber",answer:"V1.00 could not match this reliably to a verified high-frequency rule. Try mentioning the operational event: OFF, roster change, standby, family care, sickness, medical, vacation, pay, training, hotel or disciplinary warning.",matters:["What exactly changed?","Was it already published in the roster?","Which roster code appears?","Which employment model applies?"],steps:["Rephrase using the operational event.","Open Explore rights if you know the topic.","Check the full CLA wording before relying on an unmatched answer."],source:["CLA Intelligence V1.00 rule engine"]};
+ if(best && activeAuthorityFilter!=="all" && authorityForRule(best)!==activeAuthorityFilter) best=null;
+ return best||{id:"guided",title:"I need a little more context",status:"GUIDED SEARCH",tone:"amber",answer:"V1.01 could not match this reliably inside the selected source layer. Try mentioning the operational event: OFF, roster change, standby, family care, sickness, medical, vacation, pay, training, hotel or disciplinary warning.",matters:["What exactly changed?","Was it already published in the roster?","Which roster code appears?","Which employment model applies?"],steps:["Rephrase using the operational event.","Switch the source filter to All sources if needed.","Open Explore rights if you know the topic.","Check the full CLA wording before relying on an unmatched answer."],source:["CLA Intelligence V1.01 verified-first engine"]};
 }
 function renderAnswer(r){
- document.getElementById("answer").innerHTML='<div class="answer-head"><span class="badge '+r.tone+'">'+r.status+'</span><span class="eyebrow">SOURCE-LINKED</span></div><h3>'+r.title+'</h3><p>'+r.answer+'</p><div class="section-head" style="margin:18px 0 4px"><h3 style="font-size:13px">What matters</h3></div><ul>'+r.matters.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><div class="section-head" style="margin:18px 0 4px"><h3 style="font-size:13px">What to do now</h3></div><ol>'+r.steps.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol><div class="source">'+r.source.map(function(x){return "<span>"+x+"</span>"}).join("")+"</div>";
+ var model=currentModel();
+ var modelNote=(model.indexOf("Wings")>=0 && ["standby","vacation","medical","nights","training","off"].indexOf(r.id)>=0)
+   ? '<div class="notice"><strong>Profile-aware:</strong> your saved model is Wings Pattern 95%. Model-specific Annex 30.9 rules may supersede the general CLA framework for this topic.</div>' : '';
+ document.getElementById("answer").innerHTML='<div class="answer-head"><span class="badge '+r.tone+'">'+r.status+'</span><span class="eyebrow">VERIFIED-FIRST</span></div><div class="authority-row">'+authorityBadges(r)+'</div><h3>'+r.title+'</h3><p>'+r.answer+'</p>'+modelNote+'<div class="section-head" style="margin:18px 0 4px"><h3 style="font-size:13px">What matters</h3></div><ul>'+r.matters.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><div class="section-head" style="margin:18px 0 4px"><h3 style="font-size:13px">What to do now</h3></div><ol>'+r.steps.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol><div class="source">'+r.source.map(function(x){return '<button data-source="'+encodeURIComponent(x)+'">'+x+'</button>'}).join("")+'</div><div class="answer-tools"><button id="saveAnswer">☆ Save answer</button><button id="copyAnswer">Copy summary</button></div>';
+ document.querySelectorAll("[data-source]").forEach(function(b){b.addEventListener("click",function(){openArticle(decodeURIComponent(b.dataset.source))})});
+ var save=document.getElementById("saveAnswer");if(save)save.addEventListener("click",function(){saveRule(r);save.textContent="★ Saved"});
+ var copy=document.getElementById("copyAnswer");if(copy)copy.addEventListener("click",function(){navigator.clipboard&&navigator.clipboard.writeText(r.title+"\n\n"+r.answer+"\n\nSource: "+r.source.join(", "));copy.textContent="Copied ✓"});
 }
-function analyze(){var r=matchRule(document.getElementById("askInput").value);renderAnswer(r)}
+function addRecent(q,r){
+ if(!q||!r)return;var arr=[];try{arr=JSON.parse(localStorage.getItem("cla-recent")||"[]")}catch(e){}
+ arr=arr.filter(function(x){return x.q!==q});arr.unshift({q:q,id:r.id||"",title:r.title,ts:Date.now()});arr=arr.slice(0,8);localStorage.setItem("cla-recent",JSON.stringify(arr));renderSavedRecent();
+}
+function analyze(){var q=document.getElementById("askInput").value;var r=matchRule(q);renderAnswer(r);addRecent(q,r)}
 document.getElementById("analyze").addEventListener("click",analyze);
 
 document.querySelectorAll("[data-rule]").forEach(function(el){el.addEventListener("click",function(){var r=getRuleById(el.dataset.rule);if(!r)return;setView("ask");document.getElementById("askInput").value=r.title;renderAnswer(r)})});
 
+var drawer=document.getElementById("articleDrawer"),drawerBackdrop=document.getElementById("drawerBackdrop"),articleContent=document.getElementById("articleContent");
+function findArticle(source){
+ if(ARTICLES[source])return ARTICLES[source];
+ var key=Object.keys(ARTICLES).find(function(k){return source.indexOf(k)>=0||k.indexOf(source)>=0});
+ return key?ARTICLES[key]:null;
+}
+function openArticle(source){
+ var a=findArticle(source);
+ if(!a){
+   articleContent.innerHTML='<div class="article-head"><span class="chip">SOURCE REFERENCE</span><h2>'+source+'</h2><p>This source is referenced by the verified rule set. A dedicated article card has not yet been structured in V1.01.</p></div><div class="article-section"><h4>Next layer</h4><p>Full article-by-article ingestion and exact text highlighting is being prepared for the next knowledge expansion.</p></div>';
+ }else{
+   articleContent.innerHTML='<div class="article-head"><span class="chip">'+a.authority+'</span><h2>'+a.title+'</h2><p>'+a.summary+'</p></div><div class="article-section"><h4>Applicability</h4><div class="applicability">'+a.applies.map(function(x){return "<span>"+x+"</span>"}).join("")+'</div></div><div class="article-section"><h4>Operational points</h4><ul>'+a.points.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div><div class="article-section"><h4>Intelligence note</h4><p>'+a.note+'</p></div>';
+ }
+ drawer.classList.add("open");drawerBackdrop.classList.add("open");
+}
+function closeDrawer(){drawer.classList.remove("open");drawerBackdrop.classList.remove("open")}
+document.getElementById("drawerClose").addEventListener("click",closeDrawer);drawerBackdrop.addEventListener("click",closeDrawer);
+
+function saveRule(r){
+ var arr=[];try{arr=JSON.parse(localStorage.getItem("cla-saved")||"[]")}catch(e){}
+ arr=arr.filter(function(x){return x.id!==r.id});arr.unshift({id:r.id,title:r.title,answer:r.answer,source:r.source});arr=arr.slice(0,12);localStorage.setItem("cla-saved",JSON.stringify(arr));renderSavedRecent();
+}
+function renderSavedRecent(){
+ var saved=[],recent=[];try{saved=JSON.parse(localStorage.getItem("cla-saved")||"[]");recent=JSON.parse(localStorage.getItem("cla-recent")||"[]")}catch(e){}
+ var s=document.getElementById("savedList"),rr=document.getElementById("recentList");if(!s||!rr)return;
+ s.innerHTML=saved.length?saved.map(function(x){return '<button class="saved-item" data-saved="'+x.id+'"><strong>'+x.title+'</strong><small>'+x.source.join(" · ")+'</small></button>'}).join(""):'<div class="empty-mini">No saved answers yet.</div>';
+ rr.innerHTML=recent.length?recent.map(function(x){return '<button class="saved-item" data-recent="'+x.id+'" data-q="'+encodeURIComponent(x.q)+'"><strong>'+x.q+'</strong><small>'+x.title+'</small></button>'}).join(""):'<div class="empty-mini">No recent questions yet.</div>';
+ document.querySelectorAll("[data-saved]").forEach(function(b){b.addEventListener("click",function(){var r=getRuleById(b.dataset.saved);if(r){setView("ask");renderAnswer(r)}})});
+ document.querySelectorAll("[data-recent]").forEach(function(b){b.addEventListener("click",function(){setView("ask");document.getElementById("askInput").value=decodeURIComponent(b.dataset.q);analyze()})});
+}
 var modal=document.getElementById("modal"),modalContent=document.getElementById("modalContent");
 function openModal(html){modalContent.innerHTML=html;modal.classList.add("open")}
 document.getElementById("close").addEventListener("click",function(){modal.classList.remove("open")});
@@ -314,15 +436,21 @@ document.querySelectorAll("[data-topic]").forEach(function(el){el.addEventListen
 })});
 
 document.getElementById("quickSearch").addEventListener("click",function(){setView("ask");document.getElementById("askInput").focus()});
-document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setView("ask");document.getElementById("askInput").focus()}if(e.key==="Escape")modal.classList.remove("open")});
+document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setView("ask");document.getElementById("askInput").focus()}if(e.key==="Escape"){modal.classList.remove("open");closeDrawer()}});
 
+function refreshProfileUI(p){
+ p=p||getProfile();var isCpt=p.rank==="Captain";document.getElementById("avatar").textContent=isCpt?"CPT":"FO";
+ var pb=document.getElementById("profileBadge");if(pb){pb.style.display="inline-flex";pb.innerHTML='<strong>'+(isCpt?"CPT":"FO")+'</strong><span>'+((p.base||"PMI — Palma de Mallorca").indexOf("PMI")===0?"PMI":"Spain")+' · '+((p.model||"Standard / Full-time").indexOf("Wings")>=0?"Wings 95%":(p.model||"Standard").split(" / ")[0])+'</span>'}
+ var ss=document.getElementById("scopeSummary"),ms=document.getElementById("modelSummary");if(ss)ss.textContent=(isCpt?"CPT":"FO")+" · "+((p.base||"PMI").indexOf("PMI")===0?"PMI":"Spain");if(ms)ms.textContent=p.model||"Standard / Full-time";
+}
 function loadProfile(){
- try{var p=JSON.parse(localStorage.getItem("cla-profile")||"{}");if(p.rank)rank.value=p.rank;if(p.base)base.value=p.base;if(p.model)model.value=p.model;if(p.medical)medical.value=p.medical;document.getElementById("avatar").textContent=p.rank==="Captain"?"CPT":"FO"}catch(e){}
+ try{var p=getProfile();if(p.rank)rank.value=p.rank;if(p.base)base.value=p.base;if(p.model)model.value=p.model;if(p.medical)medical.value=p.medical;refreshProfileUI(p)}catch(e){}
 }
 document.getElementById("saveProfile").addEventListener("click",function(){
- var p={rank:rank.value,base:base.value,model:model.value,medical:medical.value};localStorage.setItem("cla-profile",JSON.stringify(p));document.getElementById("avatar").textContent=p.rank==="Captain"?"CPT":"FO";this.textContent="Saved ✓";var self=this;setTimeout(function(){self.textContent="Save profile"},1200)
+ var p={rank:rank.value,base:base.value,model:model.value,medical:medical.value};localStorage.setItem("cla-profile",JSON.stringify(p));refreshProfileUI(p);this.textContent="Saved ✓";var self=this;setTimeout(function(){self.textContent="Save profile"},1200)
 });
 loadProfile();
+renderSavedRecent();
 </script>
 </body>
 </html>
