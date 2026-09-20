@@ -47,7 +47,22 @@ function evaluate(summary,profile={},options={}){
     const dayMap=Object.fromEntries(summary.days.map(d=>[d.date,d]));
     for(const d of summary.days.filter(x=>x.codes.includes("O_M"))){
       const next=new Date(d.date+"T12:00:00Z");next.setUTCDate(next.getUTCDate()+1);const key=next.toISOString().slice(0,10),n=dayMap[key];
-      if(n?.firstTime&&n.firstTime<"06:00")add("risk","Duty starts before 06:00 after requested OFF",`${d.date} is O_M; first detected duty on ${key} starts at ${n.firstTime}.`,"CLA Art. 17(i)");
+      if(n?.firstLocalTime&&n.firstLocalTime<"06:00")add("risk","Duty starts before 06:00 local after requested OFF",`${d.date} is O_M; first detected duty on ${key} is ${n.firstTime} UTC = ${n.firstLocalTime} local at home base.`,"CLA Art. 17(i)");
+      else if(n?.firstLocalTime)add("good","Post-O_M local-time protection met",`${d.date} is O_M; next detected duty starts ${n.firstTime} UTC = ${n.firstLocalTime} local at home base.`,"CLA Art. 17(i)");
+    }
+  }
+
+  // Annual leave / special paid leave / leave-OFF protections are expressly local-time rules.
+  const dayMap=Object.fromEntries(summary.days.map(d=>[d.date,d]));
+  const protectedLeave=d=>d.state==="vacation"||d.codes.includes("SU")||d.codes.includes("O_U")||d.codes.includes("O_V");
+  for(const d of summary.days.filter(protectedLeave)){
+    const prevDate=new Date(d.date+"T12:00:00Z");prevDate.setUTCDate(prevDate.getUTCDate()-1);const prev=dayMap[prevDate.toISOString().slice(0,10)];
+    const nextDate=new Date(d.date+"T12:00:00Z");nextDate.setUTCDate(nextDate.getUTCDate()+1);const next=dayMap[nextDate.toISOString().slice(0,10)];
+    if(prev?.state==="duty"&&prev.lastLocalTime){
+      prev.lastLocalTime>"20:00"?add("risk","Duty ends after 20:00 local before protected leave",`${prev.date}: last detected duty end is ${prev.lastTime} UTC = ${prev.lastLocalTime} local at home base.`,"CLA Art. 17(h)"):add("good","Pre-leave local-time limit met",`${prev.date}: last detected duty end is ${prev.lastLocalTime} local.`,"CLA Art. 17(h)");
+    }
+    if(next?.state==="duty"&&next.firstLocalTime){
+      next.firstLocalTime<"06:00"?add("risk","Duty starts before 06:00 local after protected leave",`${next.date}: first detected duty starts ${next.firstTime} UTC = ${next.firstLocalTime} local at home base.`,"CLA Art. 17(h)"):add("good","Post-leave local-time limit met",`${next.date}: first detected duty starts ${next.firstLocalTime} local.`,"CLA Art. 17(h)");
     }
   }
 
