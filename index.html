@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.30 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.31 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <style>
 :root{
@@ -130,8 +130,8 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 .roster-text{min-height:170px;margin-top:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px}
 .metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.field{display:block}.field span{display:block;color:#748aa2;font-size:9px;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid var(--line2);border-radius:11px;background:#091523;color:white;padding:10px 11px;outline:none;font-size:11px}
 .switchline{display:flex;align-items:center;gap:8px;margin-top:10px;color:#8da2ba;font-size:10px}.switchline input{accent-color:#54a9ff}
-.audit-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.audit-stat{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.02)}.audit-stat small{display:block;color:#7890aa;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.audit-stat b{display:block;font-size:28px;margin-top:6px}
-.flag-list{display:grid;gap:8px;margin-top:12px}.flag{border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 38px;display:block;position:relative;background:rgba(255,255,255,.02);min-height:72px}.flag:before{content:"";position:absolute;left:16px;top:18px;width:8px;height:8px;border-radius:50%}.flag>div:first-child:empty{display:none}.flag>div:last-child{min-width:0;width:100%}.flag.good:before{background:var(--green);box-shadow:0 0 10px rgba(57,217,138,.5)}.flag.review:before{background:var(--amber)}.flag.risk:before{background:var(--red)}.flag.info:before{background:var(--blue)}.flag strong{display:block;font-size:15px;line-height:1.35}.flag p{margin:7px 0 0;font-size:13px;color:#9eb1c7;line-height:1.6;max-width:960px}.flag em{display:inline-block;margin-top:9px;color:#79b9ff;font-style:normal;font-size:11px}
+.audit-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.audit-stat{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(255,255,255,.025)}.audit-stat small{display:block;color:#eef5ff;font-size:13px;font-weight:800;letter-spacing:0;text-transform:none;line-height:1.25}.audit-stat b{display:block;font-size:32px;margin-top:8px;letter-spacing:-.04em}
+.flag-list{display:grid;gap:8px;margin-top:12px}.flag{border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 38px;display:block;position:relative;background:rgba(255,255,255,.02);min-height:72px}.flag:before{content:"";position:absolute;left:16px;top:18px;width:8px;height:8px;border-radius:50%}.flag>div:first-child:empty{display:none}.flag>div:last-child{min-width:0;width:100%}.flag.good:before{background:var(--green);box-shadow:0 0 10px rgba(57,217,138,.5)}.flag.review:before{background:var(--amber)}.flag.risk:before{background:var(--red)}.flag.info:before{background:var(--blue)}.flag strong{display:block;font-size:18px;font-weight:800;line-height:1.3;letter-spacing:-.015em}.flag p{margin:8px 0 0;font-size:14px;color:#a4b6ca;line-height:1.6;max-width:980px}.flag em{display:inline-block;margin-top:10px;color:#83c0ff;font-style:normal;font-size:12px;font-weight:700}
 .detected{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.detected span{border:1px solid var(--line);border-radius:999px;padding:6px 8px;color:#91aac4;font-size:9px;background:rgba(255,255,255,.02)}
 .progress{height:6px;border-radius:999px;background:rgba(255,255,255,.04);overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}
 .pay-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.pay-result{border-radius:18px;border:1px solid var(--line);padding:18px;background:rgba(255,255,255,.02);margin-top:14px}.money{font-size:30px;letter-spacing:-.04em}.money-sub{font-size:10px;color:#7e95ae;margin-top:3px}
@@ -144,21 +144,24 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 .file-summary strong{display:block;font-size:12px}.file-summary small{display:block;color:#7088a1;margin-top:4px;font-size:9px}
 .file-ok{display:inline-flex;align-items:center;gap:7px;color:#9de8c4;font-size:9px;border:1px solid rgba(57,217,138,.18);background:rgba(57,217,138,.05);border-radius:999px;padding:7px 9px}.file-ok:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
 .detect-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
-.detect-card{border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:16px;padding:13px 14px;min-height:76px}.detect-card small{display:block;color:#6d849d;font-size:8px;letter-spacing:.08em;text-transform:uppercase}.detect-card b{display:block;font-size:21px;margin-top:6px}.detect-card span{display:block;color:#70879f;font-size:8px;margin-top:3px}
-.detect-card.uncertain b{font-size:14px;color:#f0c96c;margin-top:10px}
+.detect-card{border:1px solid var(--line);background:rgba(255,255,255,.022);border-radius:18px;padding:16px;min-height:104px;display:grid;grid-template-columns:42px minmax(0,1fr);gap:13px;align-items:center;transition:.18s}
+.detect-card:hover{border-color:rgba(84,169,255,.25);background:rgba(255,255,255,.032)}
+.detect-icon{width:42px;height:42px;border:1px solid rgba(84,169,255,.22);border-radius:12px;display:grid;place-items:center;color:var(--cyan);background:rgba(84,169,255,.06);font-size:16px;font-weight:900}
+.detect-body{min-width:0}.detect-card small{display:block;color:#e9f2fd;font-size:13px;font-weight:800;letter-spacing:0;text-transform:none;line-height:1.25}.detect-card b{display:block;font-size:28px;line-height:1;margin-top:8px;letter-spacing:-.035em}.detect-card span{display:block;color:#7d93ab;font-size:10px;margin-top:5px;line-height:1.35}
+.detect-card.uncertain b{font-size:16px;color:#f0c96c;margin-top:8px}
 .roster-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;padding:18px;border:1px solid rgba(84,169,255,.17);border-radius:18px;background:linear-gradient(90deg,rgba(84,169,255,.065),rgba(94,234,212,.025))}
-.roster-cta strong{display:block;font-size:13px}.roster-cta p{margin:4px 0 0;font-size:10px;color:#7790aa}
+.roster-cta strong{display:block;font-size:17px;font-weight:800}.roster-cta p{margin:6px 0 0;font-size:12px;color:#859bb3;line-height:1.5}
 .advanced-box{margin-top:12px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.015)}
 .advanced-box summary{list-style:none;padding:14px 16px;cursor:pointer;color:#a8bbd0;font-size:10px;display:flex;align-items:center;justify-content:space-between}.advanced-box summary::-webkit-details-marker{display:none}.advanced-box summary:after{content:"＋";color:#6994c2}.advanced-box[open] summary:after{content:"−"}
 .advanced-inner{border-top:1px solid var(--line);padding:16px}.advanced-intro{font-size:9px;color:#70869e;line-height:1.5;margin-bottom:12px}
-.audit-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:14px}.audit-hero h3{font-size:26px;margin:6px 0}.audit-hero p{font-size:13px;color:#879db5;margin:0}
+.audit-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:14px}.audit-hero h3{font-size:30px;font-weight:850;margin:7px 0;letter-spacing:-.035em}.audit-hero p{font-size:14px;color:#8fa4bc;margin:0}
 .result-status{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:9px}.result-status.ok{color:#9de8c4;border-color:rgba(57,217,138,.2);background:rgba(57,217,138,.05)}.result-status.review{color:#f0cc7a;border-color:rgba(246,198,91,.2);background:rgba(246,198,91,.05)}.result-status.risk{color:#ff9aa4;border-color:rgba(255,107,122,.2);background:rgba(255,107,122,.05)}
 .audit-summary.v111{grid-template-columns:repeat(3,1fr)}.audit-summary.v111 .audit-stat b{font-size:24px}
 .audit-note{font-size:12px;color:#8299b1;line-height:1.6;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:1100px){.ops-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,1fr)}.detect-grid{grid-template-columns:repeat(3,1fr)}}
 
 @media(max-width:900px){.intel-bar,.trust-grid{grid-template-columns:repeat(2,1fr)}.saved-grid{grid-template-columns:1fr}.profile-badge{display:none!important}.audit-summary{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.metric-grid,.pay-grid,.audit-summary,.audit-summary.v111{grid-template-columns:1fr}.detect-grid{grid-template-columns:1fr 1fr}.roster-cta{align-items:flex-start;flex-direction:column}.file-summary{align-items:flex-start;flex-direction:column}}
+@media(max-width:620px){.metric-grid,.pay-grid,.audit-summary,.audit-summary.v111{grid-template-columns:1fr}.detect-grid{grid-template-columns:1fr}.detect-card{min-height:92px}.roster-cta{align-items:flex-start;flex-direction:column}.file-summary{align-items:flex-start;flex-direction:column}}
 @media(max-width:620px){.intel-bar,.trust-grid{grid-template-columns:1fr}}
 .hist-command{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-radius:22px;padding:22px 24px;background:linear-gradient(135deg,rgba(84,169,255,.08),rgba(94,234,212,.025) 58%,rgba(15,29,48,.78))}
 .hist-command h2{font-size:clamp(30px,3.2vw,46px);letter-spacing:-.045em;margin:7px 0 4px}.hist-command p{margin:0;color:var(--muted);font-size:13px}
@@ -195,13 +198,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.30 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.31 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.30</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.31</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -291,7 +294,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.30</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.31</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -308,14 +311,14 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
         </div>
 
         <div class="detect-grid" id="detectGrid">
-          <div class="detect-card"><small>OFF days</small><b id="dOff">—</b><span>all NetLine OFF codes</span></div>
-          <div class="detect-card"><small>Requested OFF</small><b id="dOm">—</b><span>O_M</span></div>
-          <div class="detect-card"><small>Vacation</small><b id="dVacation">—</b><span>U / vacation codes</span></div>
-          <div class="detect-card"><small>Medical</small><b id="dMedical">—</b><span>cockpit medical codes</span></div>
-          <div class="detect-card"><small>Duty days</small><b id="dDuty">—</b><span>reconstructed</span></div>
-          <div class="detect-card"><small>Flight sectors</small><b id="dSectors">—</b><span>scheduled EW sectors</span></div>
-          <div class="detect-card"><small>Standby</small><b id="dStby">—</b><span>all STBY / SBY codes</span></div>
-          <div class="detect-card"><small>Reserve</small><b id="dReserve">—</b><span>Reserve-coded duties</span></div>
+          <div class="detect-card"><div class="detect-icon">○</div><div class="detect-body"><small>OFF days</small><b id="dOff">—</b><span>All NetLine OFF codes</span></div></div>
+          <div class="detect-card"><div class="detect-icon">○</div><div class="detect-body"><small>Requested OFF</small><b id="dOm">—</b><span>O_M</span></div></div>
+          <div class="detect-card"><div class="detect-icon">◇</div><div class="detect-body"><small>Vacation</small><b id="dVacation">—</b><span>Vacation / leave codes</span></div></div>
+          <div class="detect-card"><div class="detect-icon">◉</div><div class="detect-body"><small>Medical</small><b id="dMedical">—</b><span>Cockpit medical codes</span></div></div>
+          <div class="detect-card"><div class="detect-icon">▦</div><div class="detect-body"><small>Duty days</small><b id="dDuty">—</b><span>Reconstructed duty days</span></div></div>
+          <div class="detect-card"><div class="detect-icon">✈</div><div class="detect-body"><small>Flight sectors</small><b id="dSectors">—</b><span>Scheduled EW sectors</span></div></div>
+          <div class="detect-card"><div class="detect-icon">S</div><div class="detect-body"><small>Standby</small><b id="dStby">—</b><span>All STBY / SBY codes</span></div></div>
+          <div class="detect-card"><div class="detect-icon">R</div><div class="detect-body"><small>Reserve</small><b id="dReserve">—</b><span>Reserve-coded duties</span></div></div>
         </div>
 
         <div class="roster-cta">
@@ -359,7 +362,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.30 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.31 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
   <div class="ops-grid">
     <div class="ops-card glass">
       <div class="eyebrow">TRAVEL ALLOWANCE</div><h3>Active-month minimum check</h3><p>The CLA guarantees a minimum monthly travel allowance in an active month: €500 for FO and €750 for Captain, subject to the Article 11 conditions.</p>
@@ -418,7 +421,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.30 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.31 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
 </main>
 </div>
 
