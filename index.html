@@ -528,7 +528,7 @@ function setView(name){
  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});
  document.querySelectorAll(".nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===name)});
  var el=document.getElementById("view-"+name);if(el)el.classList.add("active");
- var titles={home:"Your CLA, operationalized.",ask:"Ask the CLA.",situations:"Start with what happened.",topics:"Explore your rights.",roster:"Your operational roster.",roster-intelligence:"Audit the roster.",pay:"Check CLA pay.",codes:"Decode the roster.",saved:"Your operational memory.",profile:"Personalize CLA Intelligence."};
+ var titles={home:"Your CLA, operationalized.",ask:"Ask the CLA.",situations:"Start with what happened.",topics:"Explore your rights.",roster:"Your operational roster.","roster-intelligence":"Audit the roster.",pay:"Check CLA pay.",codes:"Decode the roster.",saved:"Your operational memory.",profile:"Personalize CLA Intelligence."};
  document.getElementById("title").textContent=titles[name]||"CLA Intelligence";
  if(name==="roster")setTimeout(function(){window.CLA_ROSTER_VIEW?.render?.()},0);window.scrollTo({top:0,behavior:"smooth"});
 }
