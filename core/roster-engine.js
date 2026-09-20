@@ -4,11 +4,25 @@ const C=()=>window.CLA_NETLINE_CODES||window.FI_ROSTER_CODES;
 const IATA={PMI:"LEPA",HAJ:"EDDV",FMO:"EDDG",STR:"EDDS",DUS:"EDDL",BER:"EDDB",MUC:"EDDM",NUE:"EDDN",LEJ:"EDDP",ERF:"EDDE",DRS:"EDDC",HAM:"EDDH",CGN:"EDDK",BRE:"EDDW",PAD:"EDLP",DTM:"EDLW",FKB:"EDSB",SCN:"EDDR",LPA:"GCLP",HRG:"HEGN",AGP:"LEMG",BSL:"LFSB",GRZ:"LOWG",SZG:"LOWS",VIE:"LOWW",FAO:"LPFR",ZRH:"LSZH",PRG:"LKPR",BIO:"LEBB",KRK:"EPKK",GOT:"ESGG",LNZ:"LOWL",FMM:"EDJA",BIA:"LFKB"};
 const MONTHS={jan:1,january:1,ene:1,enero:1,fev:2,feb:2,february:2,fevereiro:2,febrero:2,mar:3,march:3,marco:3,"março":3,marzo:3,apr:4,april:4,abr:4,abril:4,may:5,mai:5,maio:5,mayo:5,jun:6,june:6,junho:6,junio:6,jul:7,july:7,julho:7,julio:7,aug:8,august:8,ago:8,agosto:8,sep:9,sept:9,september:9,setembro:9,septiembre:9,oct:10,october:10,out:10,outubro:10,octubre:10,nov:11,november:11,novembro:11,noviembre:11,dec:12,december:12,dez:12,dezembro:12,diciembre:12};
 const provider={airline:"Eurowings Europe",name:"Eurowings Europe"};
+const BASE_TZ={PMI:"Europe/Madrid",MAD:"Europe/Madrid",BCN:"Europe/Madrid",AGP:"Europe/Madrid",ALC:"Europe/Madrid",VLC:"Europe/Madrid",SVQ:"Europe/Madrid",BIO:"Europe/Madrid",LPA:"Atlantic/Canary",TFS:"Atlantic/Canary",TFN:"Atlantic/Canary",ACE:"Atlantic/Canary",FUE:"Atlantic/Canary"};
+const rosterTimeStandard="UTC";
 const pad=n=>String(n).padStart(2,"0");
 const periodOf=(y,m)=>`${y}-${pad(m)}`;
 const iso=(day,period)=>{const [y,m]=period.split("-").map(Number);return `${y}-${pad(m)}-${pad(Number(day))}`};
 const clock=v=>String(v||"").replace(/^([0-2]\d)([0-5]\d)$/,"$1:$2");
 function minutes(a,b){if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return 0;const [ah,am]=a.split(":").map(Number),[bh,bm]=b.split(":").map(Number);let n=bh*60+bm-ah*60-am;if(n<0)n+=1440;return n}
+function utcDate(date,time,rollover=false){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time||""))return null;
+  const [y,m,d]=date.split("-").map(Number),[hh,mm]=time.split(":").map(Number);
+  const out=new Date(Date.UTC(y,m-1,d+(rollover?1:0),hh,mm,0));return Number.isNaN(out.getTime())?null:out;
+}
+function localParts(date,time,timeZone,rollover=false){
+  const dt=utcDate(date,time,rollover);if(!dt)return null;
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(dt);
+  const get=t=>parts.find(p=>p.type===t)?.value||"";
+  return {date:`${get("year")}-${get("month")}-${get("day")}`,time:`${get("hour")}:${get("minute")}`,timeZone};
+}
+function homeTimeZone(homeBase="PMI"){return BASE_TZ[homeBase]||"Europe/Madrid"}
 function detectRosterPeriod(text,fileName=""){
   const src=(String(fileName||"")+"\n"+String(text||"")).replace(/\u00a0/g," "),candidates=[];
   for(const m of src.matchAll(/\b(20\d{2})[-/.](0?[1-9]|1[0-2])(?:[-/.]\d{1,2})?\b/g))candidates.push(periodOf(m[1],Number(m[2])));
@@ -101,7 +115,7 @@ async function readFile(file){
 function datesInMonth(period){const [y,m]=period.split("-").map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();return Array.from({length:n},(_,i)=>iso(i+1,period))}
 function dateAdd(date,days){const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
 function summarize(records,period,homeBase="PMI"){
-  const codeApi=C(),home=IATA[homeBase]||homeBase;
+  const codeApi=C(),home=IATA[homeBase]||homeBase,timeZone=homeTimeZone(homeBase);
   const byDate={};for(const d of datesInMonth(period))byDate[d]=[];
   records.forEach(r=>{if(r.date?.startsWith(period))(byDate[r.date]??=[]).push(r)});
   const days=Object.entries(byDate).map(([date,items])=>{
@@ -116,10 +130,21 @@ function summarize(records,period,homeBase="PMI"){
     else if(cats.has("parental"))state="parental";
     else if(cats.has("nursing")||cats.has("leave"))state="leave";
     else if(cats.has("medical"))state="medical";
-    const first=items.filter(i=>i.off).sort((a,b)=>a.off.localeCompare(b.off))[0];
+    const timed=items.filter(i=>i.off||i.on).map(i=>{
+      const start=i.off?utcDate(date,i.off,false):null;
+      const roll=!!(i.off&&i.on&&i.on<i.off);
+      const end=i.on?utcDate(date,i.on,roll):null;
+      return {item:i,start,end,startLocal:i.off?localParts(date,i.off,timeZone,false):null,endLocal:i.on?localParts(date,i.on,timeZone,roll):null};
+    });
+    const starts=timed.filter(x=>x.start).sort((a,b)=>a.start-b.start),ends=timed.filter(x=>x.end).sort((a,b)=>a.end-b.end);
+    const firstTimed=starts[0]||null,lastTimed=ends.length?ends[ends.length-1]:null;
     const lastFlight=flightItems.filter(i=>i.arr).slice(-1)[0];
     const firstFlight=flightItems.find(i=>i.dep);
-    return {date,items,codes,cats:[...cats],state,firstTime:first?.off||"",firstFlight,lastFlight,sectors:flightItems.length};
+    return {date,items,codes,cats:[...cats],state,
+      firstTime:firstTimed?.item?.off||"",lastTime:lastTimed?.item?.on||"",
+      firstLocalTime:firstTimed?.startLocal?.time||"",firstLocalDate:firstTimed?.startLocal?.date||"",
+      lastLocalTime:lastTimed?.endLocal?.time||"",lastLocalDate:lastTimed?.endLocal?.date||"",
+      timeZone,firstFlight,lastFlight,sectors:flightItems.length};
   });
   const dayMap=Object.fromEntries(days.map(d=>[d.date,d]));
   function uniqueDates(pred){return days.filter(pred).map(d=>d.date)}
@@ -150,7 +175,7 @@ function summarize(records,period,homeBase="PMI"){
   for(const dt of confirmedNights){if(prev&&dateAdd(prev,1)===dt)run++;else run=1;maxConsecNights=Math.max(maxConsecNights,run);prev=dt}
 
   return {
-    period,days,records,
+    period,days,records,rosterTimeStandard,timeZone,
     coverageDays:coverage,totalDays:days.length,coveragePct:days.length?Math.round(coverage/days.length*100):0,
     offDays:offDates.length,requestedOffDays:requestedOffDates.length,medicalDays:medicalDates.length,
     standbyDays:standbyDates.length,reserveDays:reserveDates.length,vacationDays:vacationDates.length,sickDays:sickDates.length,
@@ -160,5 +185,5 @@ function summarize(records,period,homeBase="PMI"){
     confirmedNightsOut:confirmedNights.length,maxConsecutiveConfirmedNightsOut:maxConsecNights
   };
 }
-window.CLA_ROSTER_ENGINE=Object.freeze({IATA,detectRosterPeriod,parseText,pdfText,readFile,summarize});
+window.CLA_ROSTER_ENGINE=Object.freeze({IATA,BASE_TZ,rosterTimeStandard,homeTimeZone,localParts,detectRosterPeriod,parseText,pdfText,readFile,summarize});
 })();
