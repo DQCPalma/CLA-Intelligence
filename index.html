@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.01 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.10 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <style>
 :root{
@@ -122,12 +122,29 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 .applicability{display:flex;gap:7px;flex-wrap:wrap}.applicability span{font-size:8px;border:1px solid var(--line);border-radius:999px;padding:6px 8px;color:#8ea6bf}
 .profile-badge{display:none;align-items:center;gap:7px;border:1px solid var(--line2);background:rgba(255,255,255,.03);border-radius:13px;padding:0 12px;height:40px;color:#9db2c8;font-size:10px}.profile-badge strong{color:#e9f4ff}
 .trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.trust-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.022)}.trust-card b{display:block;font-size:11px;margin-bottom:5px}.trust-card span{font-size:9px;color:#71879f;line-height:1.4}
-@media(max-width:900px){.intel-bar,.trust-grid{grid-template-columns:repeat(2,1fr)}.saved-grid{grid-template-columns:1fr}.profile-badge{display:none!important}}
+.ops-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:16px}
+.ops-card{border-radius:22px;padding:22px}.ops-card h3{margin:6px 0 6px;font-size:19px}.ops-card p{color:var(--muted);font-size:11px;line-height:1.55}
+.dropzone{border:1px dashed rgba(112,177,247,.32);border-radius:18px;padding:24px;text-align:center;background:linear-gradient(180deg,rgba(84,169,255,.04),rgba(255,255,255,.015));transition:.18s}
+.dropzone.drag{border-color:rgba(94,234,212,.55);background:rgba(94,234,212,.05)}.dropzone strong{display:block;font-size:13px;margin-bottom:6px}.dropzone span{font-size:10px;color:#738ba5}
+.file-btn{display:inline-flex;margin-top:13px;border:1px solid var(--line2);background:rgba(255,255,255,.035);color:#dbeaff;border-radius:11px;padding:9px 12px;font-size:10px}
+.roster-text{min-height:170px;margin-top:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.field{display:block}.field span{display:block;color:#748aa2;font-size:9px;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid var(--line2);border-radius:11px;background:#091523;color:white;padding:10px 11px;outline:none;font-size:11px}
+.switchline{display:flex;align-items:center;gap:8px;margin-top:10px;color:#8da2ba;font-size:10px}.switchline input{accent-color:#54a9ff}
+.audit-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.audit-stat{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.02)}.audit-stat small{display:block;color:#6e839b;font-size:8px;letter-spacing:.08em;text-transform:uppercase}.audit-stat b{display:block;font-size:20px;margin-top:5px}
+.flag-list{display:grid;gap:8px;margin-top:12px}.flag{border:1px solid var(--line);border-radius:14px;padding:12px 13px;display:grid;grid-template-columns:10px 1fr;gap:10px;background:rgba(255,255,255,.02)}.flag:before{content:"";width:8px;height:8px;border-radius:50%;margin-top:3px}.flag.good:before{background:var(--green);box-shadow:0 0 10px rgba(57,217,138,.5)}.flag.review:before{background:var(--amber)}.flag.risk:before{background:var(--red)}.flag.info:before{background:var(--blue)}.flag strong{display:block;font-size:11px}.flag p{margin:4px 0 0;font-size:10px;color:#7f95ad;line-height:1.45}.flag em{display:inline-block;margin-top:6px;color:#6faef1;font-style:normal;font-size:9px}
+.detected{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.detected span{border:1px solid var(--line);border-radius:999px;padding:6px 8px;color:#91aac4;font-size:9px;background:rgba(255,255,255,.02)}
+.progress{height:6px;border-radius:999px;background:rgba(255,255,255,.04);overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}
+.pay-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.pay-result{border-radius:18px;border:1px solid var(--line);padding:18px;background:rgba(255,255,255,.02);margin-top:14px}.money{font-size:30px;letter-spacing:-.04em}.money-sub{font-size:10px;color:#7e95ae;margin-top:3px}
+.beta-note{border:1px solid rgba(84,169,255,.15);border-radius:13px;padding:10px 12px;background:rgba(84,169,255,.04);color:#7fa1c5;font-size:9px;line-height:1.5;margin-top:12px}
+@media(max-width:1100px){.ops-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.intel-bar,.trust-grid{grid-template-columns:repeat(2,1fr)}.saved-grid{grid-template-columns:1fr}.profile-badge{display:none!important}.audit-summary{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.metric-grid,.pay-grid,.audit-summary{grid-template-columns:1fr}}
 @media(max-width:620px){.intel-bar,.trust-grid{grid-template-columns:1fr}}
 @media(max-width:1180px){.cards{grid-template-columns:repeat(2,1fr)}.situations,.topics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){.app{display:block}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{grid-template-columns:repeat(3,1fr)}.side-bottom{display:none}.main{padding:20px}.hero{grid-template-columns:1fr}.metric-wrap{display:none}.ask-shell,.profile-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.nav{grid-template-columns:repeat(2,1fr)}.nav button{font-size:11px}.hero{padding:24px}.hero h2{font-size:33px}.cards,.situations,.topics{grid-template-columns:1fr}.topbar h1{font-size:27px}.top-actions .icon-btn{display:none}.main{padding:16px}.sidebar{padding:14px}.brand{padding-bottom:10px}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -137,17 +154,19 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button class="active" data-view="home"><span class="ic">⌂</span>Overview</button>
     <button data-view="ask"><span class="ic">✦</span>Ask the CLA</button>
     <button data-view="situations"><span class="ic">⚡</span>What happened?</button>
+    <button data-view="roster"><span class="ic">▤</span>Roster Intelligence</button>
+    <button data-view="pay"><span class="ic">€</span>Pay Intelligence</button>
     <button data-view="topics"><span class="ic">▦</span>Explore rights</button>
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.01 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.10 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.01</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.10</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -204,6 +223,75 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   <div class="topics" id="topics"></div>
 </section>
 
+
+<section class="view" id="view-roster">
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · BETA</span><h2>Audit a roster against the CLA</h2><p>Upload the roster, extract operational signals, then confirm the key monthly metrics for a high-confidence CLA check.</p></div></div>
+  <div class="ops-grid">
+    <div class="ops-card glass">
+      <div class="eyebrow">STEP 01 · INGEST</div><h3>Roster source</h3><p>PDF extraction runs locally in your browser. TXT and CSV are also supported. Nothing is uploaded to a server in V1.10.</p>
+      <div class="dropzone" id="rosterDrop"><strong>Drop your monthly roster here</strong><span>PDF · TXT · CSV · JSON</span><br><label class="file-btn">Choose file<input id="rosterFile" type="file" accept=".pdf,.txt,.csv,.json,text/plain,application/pdf" hidden></label></div>
+      <div class="progress"><i id="rosterProgress"></i></div>
+      <textarea class="roster-text" id="rosterText" placeholder="Or paste roster text here..."></textarea>
+      <div class="detected" id="detectedCodes"></div>
+      <div class="actions"><button class="secondary" id="extractSignals">Detect roster signals</button></div>
+      <div class="beta-note" id="fileStatus">No roster loaded. PDF layout extraction can vary; the manual metrics below are the authoritative input for the audit when extraction is uncertain.</div>
+    </div>
+    <div class="ops-card glass">
+      <div class="eyebrow">STEP 02 · VERIFY</div><h3>Monthly operational metrics</h3><p>Confirm these from your roster. The engine applies the CLA rules relevant to your saved employment model.</p>
+      <div class="metric-grid">
+        <label class="field"><span>Total OFF days</span><input id="mOff" type="number" min="0" max="31" placeholder="e.g. 12"></label>
+        <label class="field"><span>OFF at home base</span><input id="mHomeOff" type="number" min="0" max="31" placeholder="e.g. 10"></label>
+        <label class="field"><span>Longest duty block</span><input id="mDutyBlock" type="number" min="0" max="12" placeholder="e.g. 6"></label>
+        <label class="field"><span>OFF after longest block</span><input id="mOffAfter" type="number" min="0" max="10" placeholder="e.g. 3"></label>
+        <label class="field"><span>Nights out this month</span><input id="mNights" type="number" min="0" max="31" placeholder="e.g. 8"></label>
+        <label class="field"><span>Max consecutive nights out</span><input id="mConsecNights" type="number" min="0" max="31" placeholder="e.g. 4"></label>
+        <label class="field"><span>STBY duties</span><input id="mStby" type="number" min="0" max="31" placeholder="e.g. 3"></label>
+        <label class="field"><span>Reserve duties</span><input id="mReserve" type="number" min="0" max="31" placeholder="0"></label>
+        <label class="field"><span>Max sectors / duty block</span><input id="mSectors" type="number" min="0" max="40" placeholder="e.g. 18"></label>
+      </div>
+      <label class="switchline"><input type="checkbox" id="extendedDuty"> I opted in to the 7-day extended duty period</label>
+      <label class="switchline"><input type="checkbox" id="reducedLimits"> I was allocated the reduced 5-duty-day / 8-night limit under Art. 17(p)</label>
+      <label class="switchline"><input type="checkbox" id="fiveDayHeavy"> Longest 5-day block has ≥3 nights + STBY/Reserve, or 4 nights out</label>
+      <label class="switchline"><input type="checkbox" id="overnightRequested"> More than 10 nights resulted from my “overnight” request / TR-LIFUS exception</label>
+      <div class="actions"><button class="primary" id="runRosterAudit">Run CLA audit</button><button class="secondary" id="fillDetected">Use detected counts</button></div>
+    </div>
+  </div>
+  <div class="ops-card glass" style="margin-top:16px">
+    <div class="eyebrow">STEP 03 · RESULT</div><h3>CLA audit</h3>
+    <div id="auditEmpty" class="empty-mini">Run the audit to see potential issues, entitlements and checks.</div>
+    <div id="auditResult" style="display:none"><div class="audit-summary" id="auditSummary"></div><div class="flag-list" id="auditFlags"></div></div>
+  </div>
+</section>
+
+<section class="view" id="view-pay">
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.10 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
+  <div class="ops-grid">
+    <div class="ops-card glass">
+      <div class="eyebrow">TRAVEL ALLOWANCE</div><h3>Active-month minimum check</h3><p>The CLA guarantees a minimum monthly travel allowance in an active month: €500 for FO and €750 for Captain, subject to the Article 11 conditions.</p>
+      <div class="pay-grid">
+        <label class="field"><span>Rank</span><select id="payRank"><option>First Officer</option><option>Captain</option></select></label>
+        <label class="field"><span>Travel allowance actually paid (€)</span><input id="travelPaid" type="number" step="0.01" min="0" placeholder="e.g. 421"></label>
+        <label class="field"><span>Hotel nights voluntarily waived</span><input id="waivedHotels" type="number" min="0" placeholder="0"></label>
+        <label class="field"><span>Hotel abstention payment received (€)</span><input id="hotelPaid" type="number" step="0.01" min="0" placeholder="0"></label>
+      </div>
+      <label class="switchline"><input type="checkbox" id="activeMonth" checked> This qualifies as an active month under Art. 11(h)</label>
+      <div class="actions"><button class="primary" id="runPayAudit">Check payments</button></div>
+      <div class="beta-note">Exact basic-salary and variable FDP/ADT auditing will be added after the complete salary tables and your salary step are structured into the engine.</div>
+    </div>
+    <div class="ops-card glass">
+      <div class="eyebrow">RATE STRUCTURE</div><h3>FDP / ADT remuneration map</h3>
+      <div class="coming">
+        <span><strong>FDP</strong> · Level 1 up to 70h → 0.2% of monthly basic salary per hour</span>
+        <span><strong>FDP</strong> · 70–110h → 0.4% · over 110h → 0.6%</span>
+        <span><strong>ADT</strong> · Level 1 up to 70h → 0.1% · 70–110h → 0.2% · over 110h → 0.3%</span>
+        <span><strong>Hotel abstention</strong> · €35 per foregone eligible night/day stop with required notice</span>
+      </div>
+      <button class="secondary" data-source="CLA Art. 24.2–24.8">Open salary source</button>
+    </div>
+  </div>
+  <div class="ops-card glass" style="margin-top:16px"><div class="eyebrow">RESULT</div><div id="payResult" class="empty-mini">Enter the amounts above to run the pay check.</div></div>
+</section>
+
 <section class="view" id="view-codes">
   <div class="section-head"><div><span class="chip">ROSTER CODEBOOK</span><h2>Understand every code at a glance</h2><p>CLA-supported codes are distinguished from internal-system terminology.</p></div></div>
   <div class="search-row"><input id="codeSearch" placeholder="Search OFF, O_M, STBY, MEDICAL, FDP..."></div>
@@ -235,7 +323,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.01 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Verified-first operational contract intelligence</div>
+<div class="footer-note">CLA Intelligence V1.10 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
 </main>
 </div>
 
@@ -273,6 +361,8 @@ var ARTICLES={
 "CLA Art. 12.2":{title:"Article 12.2 — Special Paid Leave",authority:"CLA + LAW",summary:"Links paid special leave to Spanish statutory entitlements and requires evidence and prompt notification.",applies:["FO & CPT","Spain bases","Statutory trigger required"],points:["Proof can be required.","Leave should be close to the triggering event.","Current Spanish law determines the precise entitlement for many family events."],note:"For time-sensitive family-care questions, current Spanish law must be verified."},
 "CLA Annex 30.4":{title:"Annex 30.4 — Annual Leave",authority:"CLA VERIFIED",summary:"Detailed annual-leave request and allocation system, including U1–U5, privilege ranking and U-OFF treatment.",applies:["FO & CPT","Full-time & part-time"],points:["U1–U5 are staged request periods.","Part-time employees participate in the same allocation process, with model-specific adjustments.","Qualifying Nov–Mar leave can receive linked U-OFF."],note:"Wings Pattern has additional rules for block leave."},
 "CLA Art. 24.2–24.8":{title:"Article 24 — Salary Framework",authority:"CLA VERIFIED",summary:"Classification, prior-experience recognition, basic salary, duty-time remuneration, allowances and salary tables.",applies:["FO & CPT","Spain bases"],points:["Basic salary and duty-time remuneration are separate components.","FDP and ADT have distinct crediting rules.","Salary-table step and employment percentage must be identified before auditing a payslip."],note:"Payslip audit will become automated in a later version."},
+"CLA Art. 11":{title:"Article 11 — Duty Travel, Proceeding and Flight Operation",authority:"CLA VERIFIED",summary:"Sets duty-travel reimbursement, per diem, active-month guaranteed travel allowance and hotel-abstention rules.",applies:["FO & CPT","Spain bases"],points:["Per diem depends on national/international travel and overnight stay.","Active-month guaranteed minimum is €500 FO / €750 CPT, subject to Article 11 conditions.","Eligible hotel abstention notified at least four calendar days before earns €35 per foregone night/day stop."],note:"Partial activity under specified exclusions can prorate the guaranteed amount."},
+"CLA Art. 24.8.2":{title:"Article 24.8.2 — Time Relevant for Payment",authority:"CLA VERIFIED",summary:"Defines the salary percentages applied per credited hour of FDP and ADT across three monthly levels.",applies:["FO & CPT","Spain bases"],points:["FDP: 0.2% / 0.4% / 0.6% of monthly basic salary per hour across the three levels.","ADT: 0.1% / 0.2% / 0.3% across the same levels.","Level boundaries are up to 70h, 70–110h and over 110h."],note:"A complete payslip audit also needs the correct basic-salary table row and credited hours."},
 "CLA Annex 30.9.3–30.9.4":{title:"Annex 30.9 — Wings Pattern Standby / Reserve",authority:"CLA VERIFIED",summary:"Wings Pattern-specific standby treatment and exclusion of Reserve duties.",applies:["Wings Pattern 95%"],points:["Standby may be planned under model-specific limits.","Reserve under Article 20 does not apply.","S1/S3/S5 are stated as no longer used for Wings Pattern."],note:"Do not apply standard Reserve rules to Wings Pattern."}
 };
 var RULES=[
@@ -342,7 +432,7 @@ function setView(name){
  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});
  document.querySelectorAll(".nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===name)});
  var el=document.getElementById("view-"+name);if(el)el.classList.add("active");
- var titles={home:"Your CLA, operationalized.",ask:"Ask the CLA.",situations:"Start with what happened.",topics:"Explore your rights.",codes:"Decode the roster.",saved:"Your operational memory.",profile:"Personalize CLA Intelligence."};
+ var titles={home:"Your CLA, operationalized.",ask:"Ask the CLA.",situations:"Start with what happened.",topics:"Explore your rights.",roster:"Audit the roster.",pay:"Check CLA pay.",codes:"Decode the roster.",saved:"Your operational memory.",profile:"Personalize CLA Intelligence."};
  document.getElementById("title").textContent=titles[name]||"CLA Intelligence";
  window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -436,11 +526,116 @@ document.querySelectorAll("[data-topic]").forEach(function(el){el.addEventListen
 })});
 
 document.getElementById("quickSearch").addEventListener("click",function(){setView("ask");document.getElementById("askInput").focus()});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-source]");if(b&&!b.closest("#answer"))openArticle(decodeURIComponent(b.dataset.source))});
 document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setView("ask");document.getElementById("askInput").focus()}if(e.key==="Escape"){modal.classList.remove("open");closeDrawer()}});
+
+
+var detectedRoster={off:0,om:0,uoff:0,medical:0,stby:0,reserve:0,nightSignals:0};
+function countExact(text,pattern){var m=text.match(pattern);return m?m.length:0}
+function detectRosterSignals(){
+ var text=(document.getElementById("rosterText").value||"").toUpperCase();
+ detectedRoster={
+   off:countExact(text,/(^|\s)OFF(?=\s|$|[^A-Z])/gm),
+   om:countExact(text,/\bO_M\b/g),
+   uoff:countExact(text,/\bU-?OFF\b/g),
+   medical:countExact(text,/\bMEDICAL\b/g),
+   stby:countExact(text,/\bSTBY\b|\bSTANDBY\b/g),
+   reserve:countExact(text,/\bRES\b|\bRESERVE\b/g),
+   nightSignals:countExact(text,/\bNIGHT OUT\b|\bLAYOVER\b|\bOVERNIGHT\b/g)
+ };
+ var box=document.getElementById("detectedCodes");
+ var items=[["OFF",detectedRoster.off],["O_M",detectedRoster.om],["U-OFF",detectedRoster.uoff],["MEDICAL",detectedRoster.medical],["STBY",detectedRoster.stby],["RES",detectedRoster.reserve],["Night/layover signals",detectedRoster.nightSignals]].filter(function(x){return x[1]>0});
+ box.innerHTML=items.length?items.map(function(x){return "<span>"+x[0]+" × "+x[1]+"</span>"}).join(""):'<span>No known roster codes detected yet</span>';
+ return detectedRoster;
+}
+async function readRosterFile(file){
+ var status=document.getElementById("fileStatus"),bar=document.getElementById("rosterProgress");bar.style.width="12%";status.textContent="Reading "+file.name+"…";
+ try{
+   var ext=(file.name.split(".").pop()||"").toLowerCase(),text="";
+   if(ext==="pdf"){
+     if(typeof pdfjsLib==="undefined")throw new Error("PDF engine could not load");
+     pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+     var buf=await file.arrayBuffer();bar.style.width="28%";
+     var pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,parts=[];
+     for(var p=1;p<=pdf.numPages;p++){var page=await pdf.getPage(p),tc=await page.getTextContent();parts.push(tc.items.map(function(i){return i.str}).join(" "));bar.style.width=(28+Math.round(62*p/pdf.numPages))+"%"}
+     text=parts.join("\n");
+     status.textContent="PDF extracted locally: "+pdf.numPages+" page(s). Verify the monthly metrics before relying on the audit.";
+   }else{
+     text=await file.text();bar.style.width="90%";status.textContent="Text roster loaded locally. Verify the monthly metrics before relying on the audit.";
+   }
+   document.getElementById("rosterText").value=text;detectRosterSignals();bar.style.width="100%";setTimeout(function(){bar.style.width="0%"},900);
+ }catch(err){status.textContent="Could not extract this file: "+err.message+". You can paste roster text manually.";bar.style.width="0%"}
+}
+function n(id){var v=parseFloat(document.getElementById(id).value);return Number.isFinite(v)?v:null}
+function addFlag(arr,type,title,body,source){arr.push({type:type,title:title,body:body,source:source})}
+function runRosterAudit(){
+ var profile=getProfile(),wings=(profile.model||"").indexOf("Wings")>=0;
+ var off=n("mOff"),home=n("mHomeOff"),block=n("mDutyBlock"),after=n("mOffAfter"),nights=n("mNights"),consec=n("mConsecNights"),stby=n("mStby"),res=n("mReserve"),sectors=n("mSectors");
+ var ext=document.getElementById("extendedDuty").checked,reduced=document.getElementById("reducedLimits").checked,heavy=document.getElementById("fiveDayHeavy").checked,overnight=document.getElementById("overnightRequested").checked;
+ var flags=[],checked=0,risk=0,review=0;
+ function flag(type,title,body,source){addFlag(flags,type,title,body,source);checked++;if(type==="risk")risk++;if(type==="review")review++}
+ if(block!==null){
+   var limit=reduced?5:6;
+   if(block>7)flag("risk","Duty block exceeds 7 days","A scheduled block above seven days is outside the Article 17(e) framework.","CLA Art. 17(e)");
+   else if(block===7&&!ext)flag("risk","7-day block without extended-duty opt-in","Since 1 Feb 2026, seven consecutive duty days require the employee's extended-duty option; the seventh day is also restricted.","CLA Art. 17(e)");
+   else if(block>limit&&!(block===7&&ext))flag("risk","Duty block above your applicable limit","Your entered duty block exceeds the "+limit+"-day limit currently selected for your profile/settings.","CLA Art. 17(e) / 17(p)");
+   else flag("good","Duty-block length within selected limit","Longest entered block is "+block+" day(s).","CLA Art. 17(e)");
+   if(after!==null){
+     var req=block>=7?4:block===6?3:block===5?(heavy?3:2):null;
+     if(req!==null && after<req)flag("risk","Insufficient OFF after duty block","For the entered "+block+"-day block, the CLA framework requires at least "+req+" OFF day(s) in the applicable case.","CLA Art. 17(e)");
+     else if(req!==null)flag("good","Post-block OFF requirement met","Entered OFF after the longest block meets the "+req+"-day requirement.","CLA Art. 17(e)");
+   }
+ }
+ if(sectors!==null) sectors>22?flag("risk","More than 22 scheduled sectors","The CLA caps scheduled sectors in each consecutive flight-duty period at 22, subject to the irregularity exception.","CLA Art. 17(g)"):flag("good","Sector cap check clear","Entered maximum is "+sectors+" sector(s).","CLA Art. 17(g)");
+ if(nights!==null){
+   var nlimit=reduced?8:10;
+   if(nights>nlimit&&!overnight){
+     if(nights>10)flag("review","Excess nights may create additional OFF","You entered "+nights+" nights out. Above 10, each additional night normally creates one additional OFF above minimum, unless an exception applies.","CLA Art. 17(g)(iii)");
+     else flag("risk","Reduced nights-out limit exceeded","You selected the Art.17(p) reduced limit of 8 nights and entered "+nights+".","CLA Art. 17(g)(iii) / 17(p)");
+   }else flag("good","Monthly nights-out limit check clear","Entered nights out: "+nights+"; selected limit: "+nlimit+".","CLA Art. 17(g)(iii)");
+ }
+ if(consec!==null) consec>7?flag("risk","More than 7 consecutive nights out","The general CLA limit is 7 nights out in a row.","CLA Art. 17(g)(iii)"):flag("good","Consecutive nights-out check clear","Entered maximum: "+consec+".","CLA Art. 17(g)(iii)");
+ if(wings){
+   if(stby!==null) stby>6?flag("risk","Wings Pattern STBY limit exceeded","A maximum of 6 standby duties per month can be planned.","CLA Annex 30.9.3(d)"):flag("good","Wings STBY count within limit","Entered STBY duties: "+stby+".","CLA Annex 30.9.3(d)");
+   if(res!==null) res>0?flag("risk","Reserve detected on Wings Pattern","Article 20 does not apply to Wings Pattern; no Reserve duties can be planned.","CLA Annex 30.9.4"):flag("good","No Reserve entered","This matches the Wings Pattern rule.","CLA Annex 30.9.4");
+   if(off!==null) off<12?flag("risk","Wings monthly OFF below 12","Wings Pattern provides a minimum of 12 OFF days per month.","CLA Annex 30.9.5 / 30.9.9"):flag("good","Wings monthly OFF minimum met","Entered OFF days: "+off+".","CLA Annex 30.9.5 / 30.9.9");
+   if(home!==null) home<10?flag("risk","Home-base OFF below 10","Wings Pattern requires 10 of the monthly 12 OFF to be at home base.","CLA Annex 30.9.5"):flag("good","Home-base OFF minimum met","Entered home-base OFF: "+home+".","CLA Annex 30.9.5");
+ }else{
+   if(stby!==null)flag("info","STBY count recorded","General Standby rules apply; the 6-per-month cap is a Wings Pattern-specific rule.","CLA Art. 19");
+   if(res!==null&&res>0)flag("info","Reserve duties recorded","Reserve is allowed under the general framework; model-specific restrictions still need checking.","CLA Art. 20");
+ }
+ if(!flags.length)flag("review","More data needed","Enter at least one monthly metric to run a meaningful CLA audit.","CLA Intelligence");
+ document.getElementById("auditEmpty").style.display="none";document.getElementById("auditResult").style.display="block";
+ document.getElementById("auditSummary").innerHTML='<div class="audit-stat"><small>Checks run</small><b>'+checked+'</b></div><div class="audit-stat"><small>Potential issues</small><b style="color:'+(risk?"#ff8793":"#84e7b5")+'">'+risk+'</b></div><div class="audit-stat"><small>Needs review</small><b style="color:'+(review?"#f6c65b":"#84e7b5")+'">'+review+'</b></div>';
+ document.getElementById("auditFlags").innerHTML=flags.map(function(x){return '<div class="flag '+x.type+'"><div></div><div><strong>'+x.title+'</strong><p>'+x.body+'</p><em>'+x.source+'</em></div></div>'}).join("");
+ localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),model:profile.model||"",flags:flags,metrics:{off:off,home:home,block:block,nights:nights,stby:stby,reserve:res}}));
+}
+function runPayAudit(){
+ var rank=document.getElementById("payRank").value,travel=n("travelPaid"),waived=n("waivedHotels"),hotel=n("hotelPaid"),active=document.getElementById("activeMonth").checked;
+ var min=rank==="Captain"?750:500,html=[];
+ if(active&&travel!==null){
+   var diff=Math.max(0,min-travel);
+   html.push('<div class="flag '+(diff>0?"risk":"good")+'"><div></div><div><strong>'+(diff>0?"Potential travel-allowance shortfall":"Travel-allowance minimum met")+'</strong><p>'+(diff>0?("Entered payment €"+travel.toFixed(2)+" is €"+diff.toFixed(2)+" below the €"+min+" active-month minimum for "+rank+"."):("Entered payment €"+travel.toFixed(2)+" meets/exceeds the €"+min+" minimum."))+'</p><em>CLA Art. 11(h)</em></div></div>');
+ }else if(!active)html.push('<div class="flag review"><div></div><div><strong>Active-month minimum not applied</strong><p>You marked this month as outside the Article 11(h) active-month guarantee. Check whether proration or an exclusion actually applies.</p><em>CLA Art. 11(h)</em></div></div>');
+ if(waived!==null&&waived>0){
+   var expected=waived*35,paid=hotel||0,diff2=Math.max(0,expected-paid);
+   html.push('<div class="flag '+(diff2>0?"review":"good")+'"><div></div><div><strong>'+(diff2>0?"Check hotel-abstention payment":"Hotel-abstention payment matches entered nights")+'</strong><p>For '+waived+' eligible foregone night(s), the CLA amount is €'+expected.toFixed(2)+'. Entered payment: €'+paid.toFixed(2)+'.'+(diff2>0?' Difference: €'+diff2.toFixed(2)+'.':'')+'</p><em>CLA Art. 11(j)</em></div></div>');
+ }
+ if(!html.length)html.push('<div class="flag review"><div></div><div><strong>Enter payment data</strong><p>Add the travel allowance and/or hotel-abstention figures to run the check.</p></div></div>');
+ document.getElementById("payResult").className="flag-list";document.getElementById("payResult").innerHTML=html.join("");
+}
+
+document.getElementById("extractSignals").addEventListener("click",detectRosterSignals);
+document.getElementById("fillDetected").addEventListener("click",function(){detectRosterSignals();if(detectedRoster.off>0)document.getElementById("mOff").value=detectedRoster.off;if(detectedRoster.stby>0)document.getElementById("mStby").value=detectedRoster.stby;if(detectedRoster.reserve>0)document.getElementById("mReserve").value=detectedRoster.reserve});
+document.getElementById("runRosterAudit").addEventListener("click",runRosterAudit);
+document.getElementById("runPayAudit").addEventListener("click",runPayAudit);
+var rf=document.getElementById("rosterFile"),rd=document.getElementById("rosterDrop");
+rf.addEventListener("change",function(){if(rf.files&&rf.files[0])readRosterFile(rf.files[0])});
+["dragenter","dragover"].forEach(function(ev){rd.addEventListener(ev,function(e){e.preventDefault();rd.classList.add("drag")})});["dragleave","drop"].forEach(function(ev){rd.addEventListener(ev,function(e){e.preventDefault();rd.classList.remove("drag")})});rd.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readRosterFile(file)});
 
 function refreshProfileUI(p){
  p=p||getProfile();var isCpt=p.rank==="Captain";document.getElementById("avatar").textContent=isCpt?"CPT":"FO";
- var pb=document.getElementById("profileBadge");if(pb){pb.style.display="inline-flex";pb.innerHTML='<strong>'+(isCpt?"CPT":"FO")+'</strong><span>'+((p.base||"PMI — Palma de Mallorca").indexOf("PMI")===0?"PMI":"Spain")+' · '+((p.model||"Standard / Full-time").indexOf("Wings")>=0?"Wings 95%":(p.model||"Standard").split(" / ")[0])+'</span>'}
+ var pr=document.getElementById("payRank");if(pr)pr.value=isCpt?"Captain":"First Officer";var pb=document.getElementById("profileBadge");if(pb){pb.style.display="inline-flex";pb.innerHTML='<strong>'+(isCpt?"CPT":"FO")+'</strong><span>'+((p.base||"PMI — Palma de Mallorca").indexOf("PMI")===0?"PMI":"Spain")+' · '+((p.model||"Standard / Full-time").indexOf("Wings")>=0?"Wings 95%":(p.model||"Standard").split(" / ")[0])+'</span>'}
  var ss=document.getElementById("scopeSummary"),ms=document.getElementById("modelSummary");if(ss)ss.textContent=(isCpt?"CPT":"FO")+" · "+((p.base||"PMI").indexOf("PMI")===0?"PMI":"Spain");if(ms)ms.textContent=p.model||"Standard / Full-time";
 }
 function loadProfile(){
