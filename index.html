@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.11 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.20 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <style>
 :root{
@@ -131,7 +131,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 .metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.field{display:block}.field span{display:block;color:#748aa2;font-size:9px;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid var(--line2);border-radius:11px;background:#091523;color:white;padding:10px 11px;outline:none;font-size:11px}
 .switchline{display:flex;align-items:center;gap:8px;margin-top:10px;color:#8da2ba;font-size:10px}.switchline input{accent-color:#54a9ff}
 .audit-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.audit-stat{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.02)}.audit-stat small{display:block;color:#6e839b;font-size:8px;letter-spacing:.08em;text-transform:uppercase}.audit-stat b{display:block;font-size:20px;margin-top:5px}
-.flag-list{display:grid;gap:8px;margin-top:12px}.flag{border:1px solid var(--line);border-radius:14px;padding:12px 13px;display:grid;grid-template-columns:10px 1fr;gap:10px;background:rgba(255,255,255,.02)}.flag:before{content:"";width:8px;height:8px;border-radius:50%;margin-top:3px}.flag.good:before{background:var(--green);box-shadow:0 0 10px rgba(57,217,138,.5)}.flag.review:before{background:var(--amber)}.flag.risk:before{background:var(--red)}.flag.info:before{background:var(--blue)}.flag strong{display:block;font-size:11px}.flag p{margin:4px 0 0;font-size:10px;color:#7f95ad;line-height:1.45}.flag em{display:inline-block;margin-top:6px;color:#6faef1;font-style:normal;font-size:9px}
+.flag-list{display:grid;gap:8px;margin-top:12px}.flag{border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 38px;display:block;position:relative;background:rgba(255,255,255,.02);min-height:72px}.flag:before{content:"";position:absolute;left:16px;top:18px;width:8px;height:8px;border-radius:50%}.flag>div:first-child:empty{display:none}.flag>div:last-child{min-width:0;width:100%}.flag.good:before{background:var(--green);box-shadow:0 0 10px rgba(57,217,138,.5)}.flag.review:before{background:var(--amber)}.flag.risk:before{background:var(--red)}.flag.info:before{background:var(--blue)}.flag strong{display:block;font-size:12px;line-height:1.35}.flag p{margin:5px 0 0;font-size:10px;color:#8da3bb;line-height:1.55;max-width:920px}.flag em{display:inline-block;margin-top:7px;color:#6faef1;font-style:normal;font-size:9px}
 .detected{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.detected span{border:1px solid var(--line);border-radius:999px;padding:6px 8px;color:#91aac4;font-size:9px;background:rgba(255,255,255,.02)}
 .progress{height:6px;border-radius:999px;background:rgba(255,255,255,.04);overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}
 .pay-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.pay-result{border-radius:18px;border:1px solid var(--line);padding:18px;background:rgba(255,255,255,.02);margin-top:14px}.money{font-size:30px;letter-spacing:-.04em}.money-sub{font-size:10px;color:#7e95ae;margin-top:3px}
@@ -143,7 +143,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 .file-summary .file-main{display:flex;align-items:center;gap:13px}.file-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;border:1px solid rgba(84,169,255,.23);background:rgba(84,169,255,.07);color:#8ac5ff;font-weight:800}
 .file-summary strong{display:block;font-size:12px}.file-summary small{display:block;color:#7088a1;margin-top:4px;font-size:9px}
 .file-ok{display:inline-flex;align-items:center;gap:7px;color:#9de8c4;font-size:9px;border:1px solid rgba(57,217,138,.18);background:rgba(57,217,138,.05);border-radius:999px;padding:7px 9px}.file-ok:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
-.detect-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
+.detect-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
 .detect-card{border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:16px;padding:13px 14px;min-height:76px}.detect-card small{display:block;color:#6d849d;font-size:8px;letter-spacing:.08em;text-transform:uppercase}.detect-card b{display:block;font-size:21px;margin-top:6px}.detect-card span{display:block;color:#70879f;font-size:8px;margin-top:3px}
 .detect-card.uncertain b{font-size:14px;color:#f0c96c;margin-top:10px}
 .roster-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;padding:18px;border:1px solid rgba(84,169,255,.17);border-radius:18px;background:linear-gradient(90deg,rgba(84,169,255,.065),rgba(94,234,212,.025))}
@@ -165,6 +165,9 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 @media(max-width:620px){.nav{grid-template-columns:repeat(2,1fr)}.nav button{font-size:11px}.hero{padding:24px}.hero h2{font-size:33px}.cards,.situations,.topics{grid-template-columns:1fr}.topbar h1{font-size:27px}.top-actions .icon-btn{display:none}.main{padding:16px}.sidebar{padding:14px}.brand{padding-bottom:10px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="core/netline-codes.js"></script>
+<script src="core/roster-engine.js"></script>
+<script src="core/cla-roster-rules.js"></script>
 </head>
 <body>
 <div class="app">
@@ -180,13 +183,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.11 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.20 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.11</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.20</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -245,7 +248,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 
 
 <section class="view" id="view-roster">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.11</span><h2>Drop your roster. We’ll do the rest.</h2><p>No raw PDF text, no spreadsheet-style setup. Import the roster and CLA Intelligence turns it into a clean operational check.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.20</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence now reconstructs the month, identifies official roster codes and checks the result against the CLA.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -262,15 +265,18 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
         </div>
 
         <div class="detect-grid" id="detectGrid">
-          <div class="detect-card"><small>OFF</small><b id="dOff">—</b><span>detected days</span></div>
+          <div class="detect-card"><small>OFF days</small><b id="dOff">—</b><span>all NetLine OFF codes</span></div>
           <div class="detect-card"><small>Requested OFF</small><b id="dOm">—</b><span>O_M</span></div>
-          <div class="detect-card"><small>Medical</small><b id="dMedical">—</b><span>MEDICAL</span></div>
-          <div class="detect-card"><small>Standby</small><b id="dStby">—</b><span>STBY</span></div>
-          <div class="detect-card"><small>Reserve</small><b id="dReserve">—</b><span>RES / Reserve</span></div>
+          <div class="detect-card"><small>Vacation</small><b id="dVacation">—</b><span>U / vacation codes</span></div>
+          <div class="detect-card"><small>Medical</small><b id="dMedical">—</b><span>cockpit medical codes</span></div>
+          <div class="detect-card"><small>Duty days</small><b id="dDuty">—</b><span>reconstructed</span></div>
+          <div class="detect-card"><small>Flight sectors</small><b id="dSectors">—</b><span>scheduled EW sectors</span></div>
+          <div class="detect-card"><small>Standby</small><b id="dStby">—</b><span>all STBY / SBY codes</span></div>
+          <div class="detect-card"><small>Reserve</small><b id="dReserve">—</b><span>Reserve-coded duties</span></div>
         </div>
 
         <div class="roster-cta">
-          <div><strong>Ready for CLA check</strong><p>We’ll check everything the roster can support reliably. Anything uncertain is clearly marked instead of guessed.</p></div>
+          <div><strong>Ready for CLA check</strong><p>The month has been reconstructed day by day. NetLine codes are interpreted first; CLA rules are applied second. Anything uncertain is marked instead of guessed.</p></div>
           <button class="primary" id="runRosterAudit">Check my roster</button>
         </div>
 
@@ -297,7 +303,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
         </details>
       </div>
 
-      <div class="beta-note" id="fileStatus">Import a roster to begin. The PDF is read locally in your browser.</div>
+      <div class="beta-note" id="fileStatus">Import a roster to begin. The PDF is read locally in your browser using the Flight Intelligence NetLine parser.</div>
     </div>
 
     <div class="ops-card glass" id="auditCard" style="margin-top:16px;display:none">
@@ -310,7 +316,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.11 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.20 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
   <div class="ops-grid">
     <div class="ops-card glass">
       <div class="eyebrow">TRAVEL ALLOWANCE</div><h3>Active-month minimum check</h3><p>The CLA guarantees a minimum monthly travel allowance in an active month: €500 for FO and €750 for Captain, subject to the Article 11 conditions.</p>
@@ -339,7 +345,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-codes">
-  <div class="section-head"><div><span class="chip">ROSTER CODEBOOK</span><h2>Understand every code at a glance</h2><p>CLA-supported codes are distinguished from internal-system terminology.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER CODEBOOK</span><h2>Understand every code at a glance</h2><p>Complete NetLine/Crew code dictionary, interpreted into operational categories and linked to CLA relevance where applicable.</p></div></div>
   <div class="search-row"><input id="codeSearch" placeholder="Search OFF, O_M, STBY, MEDICAL, FDP..."></div>
   <div class="table-card glass"><table><thead><tr><th>Code</th><th>Meaning</th><th>Operational meaning</th><th>Source</th></tr></thead><tbody id="codeBody"></tbody></table></div>
 </section>
@@ -369,7 +375,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.11 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.20 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
 </main>
 </div>
 
@@ -493,7 +499,8 @@ document.getElementById("situations").innerHTML=SITUATIONS.map(function(x){retur
 
 function renderCodes(q){
  q=(q||"").toLowerCase();
- var rows=CODES.filter(function(x){return x.join(" ").toLowerCase().indexOf(q)>=0});
+ var rows=window.CLA_NETLINE_CODES?window.CLA_NETLINE_CODES.entries.map(function(e){return [e.code,e.name,e.description||("Category: "+e.category),"NetLine CODE · "+e.category]}):CODES;
+ rows=rows.filter(function(x){return x.join(" ").toLowerCase().indexOf(q)>=0});
  document.getElementById("codeBody").innerHTML=rows.map(function(x){return '<tr><td class="code">'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td class="verified">'+x[3]+'</td></tr>'}).join("");
 }
 renderCodes("");
@@ -576,134 +583,68 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setView("ask");document.getElementById("askInput").focus()}if(e.key==="Escape"){modal.classList.remove("open");closeDrawer()}});
 
 
-var rosterSourceText="",rosterPages=[],rosterFileInfo=null;
-var detectedRoster={off:null,om:null,uoff:null,medical:null,stby:null,reserve:null,nightSignals:null,confidence:"none"};
+var parsedRoster=null;
 
-function countExact(text,pattern){var m=(text||"").match(pattern);return m?m.length:0}
-function sensibleCount(v,max){return v>=0&&v<=max?v:null}
-function setDetectCard(id,value){
- var el=document.getElementById(id);if(!el)return;
- el.textContent=value===null?"Needs review":value;
- var card=el.closest(".detect-card");if(card)card.classList.toggle("uncertain",value===null);
+function setDetectValue(id,value){
+ var el=document.getElementById(id);if(el)el.textContent=(value===null||value===undefined)?"—":value;
 }
-function detectMonth(text){
- var months=["January","February","March","April","May","June","July","August","September","October","November","December","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
- var t=text||"";
- for(var i=0;i<months.length;i++){var re=new RegExp("\\b"+months[i]+"\\b","i");if(re.test(t))return months[i].length>3?months[i]:months[i]}
- return "";
-}
-function detectRosterSignals(){
- var text=(rosterSourceText||"").toUpperCase();
- var offRaw=countExact(text,/(^|\s)OFF(?=\s|$|[^A-Z])/gm);
- var omRaw=countExact(text,/\bO_M\b/g);
- var uoffRaw=countExact(text,/\bU-?OFF\b/g);
- var medRaw=countExact(text,/\bMEDICAL\b/g);
- var stbyRaw=countExact(text,/\bSTBY\b|\bSTANDBY\b/g);
- var resRaw=countExact(text,/\bRES\b|\bRESERVE\b/g);
- detectedRoster={
-   off:sensibleCount(offRaw,20),
-   om:sensibleCount(omRaw,8),
-   uoff:sensibleCount(uoffRaw,10),
-   medical:sensibleCount(medRaw,3),
-   stby:sensibleCount(stbyRaw,12),
-   reserve:sensibleCount(resRaw,12),
-   nightSignals:sensibleCount(countExact(text,/\bNIGHT OUT\b|\bLAYOVER\b|\bOVERNIGHT\b/g),20),
-   confidence:"overview"
- };
- setDetectCard("dOff",detectedRoster.off);setDetectCard("dOm",detectedRoster.om);setDetectCard("dMedical",detectedRoster.medical);setDetectCard("dStby",detectedRoster.stby);setDetectCard("dReserve",detectedRoster.reserve);
- if(detectedRoster.off!==null)document.getElementById("mOff").value=detectedRoster.off;
- if(detectedRoster.stby!==null)document.getElementById("mStby").value=detectedRoster.stby;
- if(detectedRoster.reserve!==null)document.getElementById("mReserve").value=detectedRoster.reserve;
- return detectedRoster;
+function fillSummaryUI(summary){
+ setDetectValue("dOff",summary.offDays);
+ setDetectValue("dOm",summary.requestedOffDays);
+ setDetectValue("dVacation",summary.vacationDays);
+ setDetectValue("dMedical",summary.medicalDays);
+ setDetectValue("dDuty",summary.dutyDays);
+ setDetectValue("dSectors",summary.sectors);
+ setDetectValue("dStby",summary.standbyDays);
+ setDetectValue("dReserve",summary.reserveDays);
+ document.getElementById("mOff").value=summary.offDays||0;
+ document.getElementById("mHomeOff").value=summary.homeOffDays||0;
+ document.getElementById("mDutyBlock").value=summary.longestDutyBlock||0;
+ document.getElementById("mOffAfter").value=summary.offAfterLongest??"";
+ document.getElementById("mNights").value=summary.confirmedNightsOut||0;
+ document.getElementById("mConsecNights").value=summary.maxConsecutiveConfirmedNightsOut||0;
+ document.getElementById("mStby").value=summary.standbyDays||0;
+ document.getElementById("mReserve").value=summary.reserveDays||0;
+ document.getElementById("mSectors").value=summary.maxSectorsInBlock||0;
 }
 async function readRosterFile(file){
  var status=document.getElementById("fileStatus"),bar=document.getElementById("rosterProgress"),ready=document.getElementById("rosterReady");
- bar.style.width="10%";status.textContent="Reading "+file.name+"…";ready.classList.remove("show");
+ bar.style.width="10%";status.textContent="Reading and reconstructing "+file.name+"…";ready.classList.remove("show");
  try{
-   var ext=(file.name.split(".").pop()||"").toLowerCase(),text="",pages=1;
-   rosterPages=[];
-   if(ext==="pdf"){
-     if(typeof pdfjsLib==="undefined")throw new Error("PDF engine could not load");
-     pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-     var buf=await file.arrayBuffer();bar.style.width="24%";
-     var pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;pages=pdf.numPages;
-     for(var p=1;p<=pdf.numPages;p++){
-       var page=await pdf.getPage(p),tc=await page.getTextContent();
-       rosterPages.push(tc.items.map(function(i){return i.str}).join(" "));
-       bar.style.width=(24+Math.round(66*p/pdf.numPages))+"%";
-     }
-     // NetLine multi-page exports often repeat the monthly overview. Use page 1 for code counts,
-     // while retaining all pages internally for future detailed parsing.
-     rosterSourceText=rosterPages[0]||"";
-     text=rosterPages.join("\n");
-   }else{
-     text=await file.text();rosterPages=[text];rosterSourceText=text;bar.style.width="90%";
-   }
-   rosterFileInfo={name:file.name,pages:pages,size:file.size,month:detectMonth(rosterSourceText)};
-   detectRosterSignals();
+   if(!window.CLA_ROSTER_ENGINE)throw new Error("Roster engine is not available");
+   bar.style.width="24%";
+   parsedRoster=await window.CLA_ROSTER_ENGINE.readFile(file);
+   bar.style.width="88%";
+   fillSummaryUI(parsedRoster.summary);
    document.getElementById("rosterFileName").textContent=file.name;
-   document.getElementById("rosterMeta").textContent=(rosterFileInfo.month?rosterFileInfo.month+" · ":"")+pages+" page"+(pages===1?"":"s")+" · "+Math.max(1,Math.round(file.size/1024))+" KB";
+   document.getElementById("rosterMeta").textContent=parsedRoster.period+" · "+parsedRoster.pageCount+" page"+(parsedRoster.pageCount===1?"":"s")+" · "+parsedRoster.summary.coverageDays+"/"+parsedRoster.summary.totalDays+" days reconstructed · "+parsedRoster.records.length+" roster items";
    ready.classList.add("show");
-   status.textContent="Roster imported. Review the clean summary above and press “Check my roster”.";
-   bar.style.width="100%";setTimeout(function(){bar.style.width="0%"},750);
+   status.textContent="Roster reconstructed with the Flight Intelligence parser · "+parsedRoster.summary.coveragePct+"% calendar coverage · "+window.CLA_NETLINE_CODES.count+" NetLine codes available for interpretation.";
+   bar.style.width="100%";setTimeout(function(){bar.style.width="0%"},700);
  }catch(err){
-   status.textContent="Could not read this file: "+err.message+". Try the original NetLine/CrewLink PDF.";
-   bar.style.width="0%";
+   parsedRoster=null;status.textContent="Could not reconstruct this roster: "+err.message;bar.style.width="0%";
  }
 }
 function n(id){var el=document.getElementById(id);if(!el)return null;var v=parseFloat(el.value);return Number.isFinite(v)?v:null}
-function addFlag(arr,type,title,body,source){arr.push({type:type,title:title,body:body,source:source})}
 function runRosterAudit(){
- var profile=getProfile(),wings=(profile.model||"").indexOf("Wings")>=0;
- var off=n("mOff"),home=n("mHomeOff"),block=n("mDutyBlock"),after=n("mOffAfter"),nights=n("mNights"),consec=n("mConsecNights"),stby=n("mStby"),res=n("mReserve"),sectors=n("mSectors");
- var ext=document.getElementById("extendedDuty").checked,reduced=document.getElementById("reducedLimits").checked,heavy=document.getElementById("fiveDayHeavy").checked,overnight=document.getElementById("overnightRequested").checked;
- var flags=[],verified=0,risk=0,review=0,unverified=0;
- function flag(type,title,body,source){addFlag(flags,type,title,body,source);if(type==="risk")risk++;else if(type==="review")review++;else if(type==="good")verified++}
- function missing(title,body,source){unverified++;addFlag(flags,"info",title,body,source)}
- if(wings){
-   if(off!==null){off<12?flag("risk","Monthly OFF below Wings minimum","The roster shows "+off+" OFF day(s). Wings Pattern requires at least 12 per month.","CLA Annex 30.9.5 / 30.9.9"):flag("good","Monthly OFF minimum met","Detected/entered OFF days: "+off+".","CLA Annex 30.9.5 / 30.9.9")}else missing("Monthly OFF not verified","The PDF count was ambiguous. Open “Review detected data” only if you want to enter it manually.","CLA Annex 30.9.5");
-   if(home!==null){home<10?flag("risk","Home-base OFF below minimum","Wings Pattern requires 10 OFF days at home base.","CLA Annex 30.9.5"):flag("good","Home-base OFF minimum met","Entered home-base OFF: "+home+".","CLA Annex 30.9.5")}else missing("Home-base OFF not automatically verified","The PDF overview does not reliably distinguish home-base OFF from out-of-base OFF.","CLA Annex 30.9.5");
-   if(stby!==null){stby>6?flag("risk","Too many Standby duties","Wings Pattern allows a maximum of 6 STBY duties per month.","CLA Annex 30.9.3(d)"):flag("good","Standby count within Wings limit","Detected/entered STBY: "+stby+".","CLA Annex 30.9.3(d)")}else missing("Standby count not verified","STBY could not be counted reliably from the PDF.","CLA Annex 30.9.3(d)");
-   if(res!==null){res>0?flag("risk","Reserve detected on Wings Pattern","Reserve duties cannot be planned under Wings Pattern.","CLA Annex 30.9.4"):flag("good","No Reserve detected","This matches the Wings Pattern rule.","CLA Annex 30.9.4")}else missing("Reserve not automatically verified","The parser could not reliably determine Reserve duties.","CLA Annex 30.9.4");
- }else{
-   if(off!==null)flag("good","OFF days identified","CLA Intelligence detected "+off+" OFF day(s). Standard-model monthly compliance also depends on duty-block and other roster rules.","CLA Art. 22");
-   else missing("OFF count needs review","The PDF overview did not produce a reliable OFF count. This is not treated as a violation.","CLA Art. 22");
-   if(stby!==null&&stby>0)flag("good","Standby duties identified","Detected/entered STBY: "+stby+". The Wings-specific six-standby cap does not apply to your saved Standard profile.","CLA Art. 19");
-   if(res!==null&&res>0)flag("good","Reserve duties identified","Detected/entered Reserve: "+res+". Reserve is permitted under the general framework.","CLA Art. 20");
- }
- if(detectedRoster.om!==null&&detectedRoster.om>0)flag("good","Requested OFF recognised","Detected O_M: "+detectedRoster.om+". These days have specific protection/change rules.","CLA Art. 18.1 / 22.2");
- if(detectedRoster.medical!==null&&detectedRoster.medical>0)flag("good","Medical Day recognised","A MEDICAL roster code was detected.","CLA Art. 22.1(d)");
- if(block!==null){
-   var limit=reduced?5:6;
-   if(block>7)flag("risk","Duty block above 7 days","A scheduled block above seven days is outside the Article 17(e) framework.","CLA Art. 17(e)");
-   else if(block===7&&!ext)flag("risk","7-day block without opt-in","Seven consecutive duty days require the employee extended-duty option.","CLA Art. 17(e)");
-   else if(block>limit&&!(block===7&&ext))flag("risk","Duty block above selected limit","Entered block: "+block+" day(s); selected limit: "+limit+".","CLA Art. 17(e) / 17(p)");
-   else flag("good","Duty-block length within selected limit","Longest entered block: "+block+" day(s).","CLA Art. 17(e)");
-   if(after!==null){
-     var req=block>=7?4:block===6?3:block===5?(heavy?3:2):null;
-     if(req!==null){after<req?flag("risk","Insufficient OFF after duty block","Entered "+after+" OFF; applicable minimum for this block is "+req+".","CLA Art. 17(e)"):flag("good","Post-block OFF requirement met","Entered OFF after block: "+after+".","CLA Art. 17(e)")}
-   }else if(block>=5) missing("OFF after duty block not verified","Enter this only if you want the post-block rest check.","CLA Art. 17(e)");
- }else missing("Duty blocks not automatically verified","Generic PDF extraction does not yet reconstruct consecutive duty blocks reliably. No violation is assumed.","CLA Art. 17(e)");
- if(nights!==null){
-   var nlimit=reduced?8:10;
-   if(nights>nlimit&&!overnight){
-     if(nights>10)flag("review","Possible additional OFF entitlement","You entered "+nights+" nights out. Above 10, additional nights normally create additional OFF unless an exception applies.","CLA Art. 17(g)(iii)");
-     else flag("risk","Reduced nights-out limit exceeded","Selected Art.17(p) limit: 8; entered: "+nights+".","CLA Art. 17(g)(iii) / 17(p)");
-   }else flag("good","Monthly nights-out check clear","Entered "+nights+" night(s) out against a selected limit of "+nlimit+".","CLA Art. 17(g)(iii)");
- }else missing("Nights out not automatically verified","The current PDF parser does not infer every layover reliably. No violation is assumed.","CLA Art. 17(g)(iii)");
- if(consec!==null){consec>7?flag("risk","Consecutive nights-out limit exceeded","Entered maximum: "+consec+"; general limit: 7.","CLA Art. 17(g)(iii)"):flag("good","Consecutive nights-out check clear","Entered maximum: "+consec+".","CLA Art. 17(g)(iii)")}
- if(sectors!==null){sectors>22?flag("risk","Scheduled sector cap exceeded","Entered maximum: "+sectors+"; CLA cap is 22 per consecutive flight-duty period, subject to irregularity exceptions.","CLA Art. 17(g)"):flag("good","Scheduled sector cap check clear","Entered maximum: "+sectors+".","CLA Art. 17(g)")}else missing("Sector-block cap not automatically verified","This needs detailed flight-by-flight reconstruction, which is not guessed from raw PDF extraction.","CLA Art. 17(g)");
-
+ if(!parsedRoster){document.getElementById("fileStatus").textContent="Import a roster first.";return}
+ var profile=getProfile(),base=(profile.base||"PMI").indexOf("PMI")===0?"PMI":"PMI";
+ var summary=window.CLA_ROSTER_ENGINE.summarize(parsedRoster.records,parsedRoster.period,base);
+ // Optional advanced overrides. The automatic parser remains the default source.
+ var manualNights=n("mNights"),manualConsec=n("mConsecNights");
+ if(manualNights!==null&&manualNights!==summary.confirmedNightsOut)summary.confirmedNightsOut=manualNights;
+ if(manualConsec!==null&&manualConsec!==summary.maxConsecutiveConfirmedNightsOut)summary.maxConsecutiveConfirmedNightsOut=manualConsec;
+ var options={extendedDuty:document.getElementById("extendedDuty").checked,reducedLimits:document.getElementById("reducedLimits").checked,fiveDayHeavy:document.getElementById("fiveDayHeavy").checked,overnightRequested:document.getElementById("overnightRequested").checked};
+ var result=window.CLA_ROSTER_RULES.evaluate(summary,profile,options);
  var card=document.getElementById("auditCard");card.style.display="block";
- var state=risk>0?"risk":(review>0?"review":"ok");
- document.getElementById("auditStatus").className="result-status "+state;
- document.getElementById("auditStatus").textContent=risk>0?"Attention":(review>0?"Review":"No issues detected");
- document.getElementById("auditTitle").textContent=risk>0?"There are items to check":(review>0?"Mostly clear — one or more items need review":"No CLA issues detected in the checks available");
- document.getElementById("auditSubtitle").textContent=(rosterFileInfo?rosterFileInfo.name+" · ":"")+(profile.model||"Standard / Full-time");
- document.getElementById("auditSummary").innerHTML='<div class="audit-stat"><small>Verified / clear</small><b style="color:#84e7b5">'+verified+'</b></div><div class="audit-stat"><small>Attention / review</small><b style="color:'+(risk||review?"#f6c65b":"#84e7b5")+'">'+(risk+review)+'</b></div><div class="audit-stat"><small>Not auto-verified</small><b>'+unverified+'</b></div>';
- document.getElementById("auditFlags").innerHTML=flags.map(function(x){return '<div class="flag '+x.type+'"><div></div><div><strong>'+x.title+'</strong><p>'+x.body+'</p><em>'+x.source+'</em></div></div>'}).join("");
+ document.getElementById("auditStatus").className="result-status "+result.status;
+ document.getElementById("auditStatus").textContent=result.status==="risk"?"Attention":result.status==="review"?"Review":"No issues detected";
+ document.getElementById("auditTitle").textContent=result.status==="risk"?"There are CLA items to check":result.status==="review"?"Roster understood — some items need review":"No CLA issues detected in the reconstructed checks";
+ document.getElementById("auditSubtitle").textContent=parsedRoster.period+" · "+parsedRoster.summary.coveragePct+"% calendar coverage · "+(profile.model||"Standard / Full-time");
+ document.getElementById("auditSummary").innerHTML='<div class="audit-stat"><small>Verified / clear</small><b style="color:#84e7b5">'+result.verified+'</b></div><div class="audit-stat"><small>Attention / review</small><b style="color:'+(result.risk||result.review?"#f6c65b":"#84e7b5")+'">'+(result.risk+result.review)+'</b></div><div class="audit-stat"><small>Informational</small><b>'+result.info+'</b></div>';
+ document.getElementById("auditFlags").innerHTML=result.flags.map(function(x){return '<div class="flag '+x.type+'"><div></div><div><strong>'+x.title+'</strong><p>'+x.body+'</p><em>'+x.source+'</em></div></div>'}).join("");
  card.scrollIntoView({behavior:"smooth",block:"start"});
- localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),model:profile.model||"",flags:flags,metrics:{off:off,home:home,block:block,nights:nights,stby:stby,reserve:res}}));
+ localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),period:parsedRoster.period,model:profile.model||"",result:result,summary:{off:summary.offDays,duty:summary.dutyDays,sectors:summary.sectors,blocks:summary.dutyBlocks.length}}));
 }
 function runPayAudit(){
  var rank=document.getElementById("payRank").value,travel=n("travelPaid"),waived=n("waivedHotels"),hotel=n("hotelPaid"),active=document.getElementById("activeMonth").checked;
