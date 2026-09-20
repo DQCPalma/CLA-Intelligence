@@ -42,6 +42,15 @@ function agendaCard(item,date){
  const meta=item.type==="flight"?[item.airline||"Eurowings",item.dep&&item.arr?(item.dep+"–"+item.arr):""].filter(Boolean).join(" · "):(isCheckIn?"Pilot reporting time at the crew room":[info?.description||item.codeDescription||"",info?.category||item.codeCategory||""].filter(Boolean).join(" · "));
  return `<article class="hist-agenda-item ${k}"><span class="hist-event-icon">${k==="flight"?"✈":k==="off"?"○":k==="standby"?"S":k==="sick"?"✚":"D"}</span><div><strong>${esc(title)}</strong><span>${esc(code)}</span><p>${esc(time)}</p><small>${esc(meta)}</small></div></article>`;
 }
+function sortDayItems(rows){
+ return [...rows].sort(function(a,b){
+   var at=a.off||a.on||"99:99",bt=b.off||b.on||"99:99";
+   if(at!==bt)return at.localeCompare(bt);
+   var ap=a.rosterCode==="DUTY"?0:(a.type==="flight"?1:2);
+   var bp=b.rosterCode==="DUTY"?0:(b.type==="flight"?1:2);
+   return ap-bp;
+ });
+}
 function recordsFor(period){return window.CLA_ROSTER_HISTORY?.getMonth?.(period)?.records||[]}
 function pickInitial(){
  const months=window.CLA_ROSTER_HISTORY?.months?.()||[];
@@ -72,12 +81,12 @@ function render(){
  const [y,m]=visibleMonth.split("-").map(Number),leading=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
  let cells=Array.from({length:leading},()=>'<span class="hist-day spacer"></span>');
  for(const date of monthDays){
-   const rows=records.filter(r=>r.date===date),day=Number(date.slice(-2));
+   const rows=sortDayItems(records.filter(r=>r.date===date)),day=Number(date.slice(-2));
    cells.push(`<button class="hist-day${date===selectedDate?" selected":""}${date===today()?" today":""}" data-history-date="${date}"><span class="hist-day-number">${day}</span><div class="hist-day-events">${rows.slice(0,4).map(chip).join("")}${rows.length>4?`<small class="hist-more">+${rows.length-4}</small>`:""}</div></button>`);
  }
  $("historyCalendar").innerHTML=cells.join("");
  document.querySelectorAll("[data-history-date]").forEach(b=>b.addEventListener("click",()=>{selectedDate=b.dataset.historyDate;render()}));
- const rows=records.filter(r=>r.date===selectedDate);
+ const rows=sortDayItems(records.filter(r=>r.date===selectedDate));
  $("historyAgendaTitle").textContent=selectedDate?dayLabel(selectedDate):"Day agenda";
  $("historyAgendaSummary").textContent=`${rows.length} item${rows.length===1?"":"s"}`;
  $("historyAgenda").innerHTML=rows.length?rows.map(r=>agendaCard(r,selectedDate)).join(""):'<div class="hist-empty"><span>○</span><strong>No roster activity</strong></div>';
