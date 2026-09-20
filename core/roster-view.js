@@ -23,23 +23,23 @@ function kind(item){
  return"other";
 }
 function chip(item){
- const k=kind(item),code=item.type==="flight"?(item.flight||"EW"):(item.rosterCode||item.flight||codeInfo(item)?.name||"Duty");
+ const k=kind(item),code=item.type==="flight"?(item.flight||"EW"):(item.rosterCode==="DUTY"?"C/I":(item.rosterCode||item.flight||codeInfo(item)?.name||"Duty"));
  if(item.type==="flight"){
    return `<span class="hist-chip flight"><b>${esc(code)}</b><time>${esc(item.off||"—")}</time><span>${esc((item.dep||"—")+"–"+(item.arr||"—"))}</span><small>${esc(item.on||"—")}</small></span>`;
  }
  return `<span class="hist-chip ${k}"><b>${esc(code)}</b><small>${esc(item.off||item.on?((item.off||"—")+"–"+(item.on||"—")):"—")}</small></span>`;
 }
 function agendaCard(item,date){
- const info=codeInfo(item),k=kind(item),engine=window.CLA_ROSTER_ENGINE;
- const title=item.type==="flight"?`${item.dep||"—"} → ${item.arr||"—"}`:(info?.name||item.codeName||item.rosterCode||item.flight||"Duty");
- const code=item.type==="flight"?(item.flight||"Flight"):(item.rosterCode||item.flight||"");
+ const info=codeInfo(item),k=kind(item),engine=window.CLA_ROSTER_ENGINE,isCheckIn=item.rosterCode==="DUTY";
+ const title=item.type==="flight"?`${item.dep||"—"} → ${item.arr||"—"}`:(isCheckIn?"Check-in":(info?.name||item.codeName||item.rosterCode||item.flight||"Duty"));
+ const code=item.type==="flight"?(item.flight||"Flight"):(isCheckIn?"C/I":(item.rosterCode||item.flight||""));
  let local="";
  if(item.off&&engine){
    const tz=engine.homeTimeZone("PMI"),lp=engine.localParts(date,item.off,tz,false);
    if(lp)local=`${lp.time} local`;
  }
  const time=(item.off||item.on)?`${item.off||"—"}–${item.on||"—"} UTC${local?" · "+local:""}`:"All day";
- const meta=item.type==="flight"?[item.airline||"Eurowings",item.dep&&item.arr?(item.dep+"–"+item.arr):""].filter(Boolean).join(" · "):[info?.description||item.codeDescription||"",info?.category||item.codeCategory||""].filter(Boolean).join(" · ");
+ const meta=item.type==="flight"?[item.airline||"Eurowings",item.dep&&item.arr?(item.dep+"–"+item.arr):""].filter(Boolean).join(" · "):(isCheckIn?"Pilot reporting time at the crew room":[info?.description||item.codeDescription||"",info?.category||item.codeCategory||""].filter(Boolean).join(" · "));
  return `<article class="hist-agenda-item ${k}"><span class="hist-event-icon">${k==="flight"?"✈":k==="off"?"○":k==="standby"?"S":k==="sick"?"✚":"D"}</span><div><strong>${esc(title)}</strong><span>${esc(code)}</span><p>${esc(time)}</p><small>${esc(meta)}</small></div></article>`;
 }
 function recordsFor(period){return window.CLA_ROSTER_HISTORY?.getMonth?.(period)?.records||[]}
