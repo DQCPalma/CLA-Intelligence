@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.20 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.21 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <style>
 :root{
@@ -183,13 +183,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.20 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.21 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.20</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.21</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -248,7 +248,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 
 
 <section class="view" id="view-roster">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.20</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence now reconstructs the month, identifies official roster codes and checks the result against the CLA.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.21</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -276,7 +276,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
         </div>
 
         <div class="roster-cta">
-          <div><strong>Ready for CLA check</strong><p>The month has been reconstructed day by day. NetLine codes are interpreted first; CLA rules are applied second. Anything uncertain is marked instead of guessed.</p></div>
+          <div><strong>Ready for CLA check</strong><p>The month has been reconstructed day by day. NetLine codes are interpreted first; UTC roster times are converted to local home-base time for local-time CLA rules; CLA rules are applied last.</p></div>
           <button class="primary" id="runRosterAudit">Check my roster</button>
         </div>
 
@@ -316,7 +316,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.20 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.21 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
   <div class="ops-grid">
     <div class="ops-card glass">
       <div class="eyebrow">TRAVEL ALLOWANCE</div><h3>Active-month minimum check</h3><p>The CLA guarantees a minimum monthly travel allowance in an active month: €500 for FO and €750 for Captain, subject to the Article 11 conditions.</p>
@@ -375,7 +375,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.20 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.21 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
 </main>
 </div>
 
@@ -619,7 +619,7 @@ async function readRosterFile(file){
    document.getElementById("rosterFileName").textContent=file.name;
    document.getElementById("rosterMeta").textContent=parsedRoster.period+" · "+parsedRoster.pageCount+" page"+(parsedRoster.pageCount===1?"":"s")+" · "+parsedRoster.summary.coverageDays+"/"+parsedRoster.summary.totalDays+" days reconstructed · "+parsedRoster.records.length+" roster items";
    ready.classList.add("show");
-   status.textContent="Roster reconstructed with the Flight Intelligence parser · "+parsedRoster.summary.coveragePct+"% calendar coverage · "+window.CLA_NETLINE_CODES.count+" NetLine codes available for interpretation.";
+   status.textContent="Roster reconstructed with the Flight Intelligence parser · "+parsedRoster.summary.coveragePct+"% calendar coverage · UTC roster time → "+window.CLA_ROSTER_ENGINE.homeTimeZone((getProfile().base||"PMI").indexOf("PMI")===0?"PMI":"PMI")+" for local CLA checks · "+window.CLA_NETLINE_CODES.count+" NetLine codes available.";
    bar.style.width="100%";setTimeout(function(){bar.style.width="0%"},700);
  }catch(err){
    parsedRoster=null;status.textContent="Could not reconstruct this roster: "+err.message;bar.style.width="0%";
