@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.44 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.45 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <link rel="icon" type="image/svg+xml" href="icons/ci-icon.svg">
 <style>
@@ -144,7 +144,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 .pdf-password-box{margin-top:12px;border:1px solid rgba(246,198,91,.22);border-radius:16px;padding:14px;background:rgba(246,198,91,.045)}.pdf-password-box[hidden]{display:none}.pdf-password-copy strong,.pdf-password-copy span{display:block}.pdf-password-copy strong{font-size:12px;color:#f7d98d}.pdf-password-copy span{font-size:10px;color:#93a8bd;line-height:1.5;margin-top:4px}.pdf-password-actions{display:flex;gap:9px;margin-top:11px}.pdf-password-actions input{flex:1;min-width:0;border:1px solid var(--line2);background:#081522;color:var(--text);border-radius:11px;padding:10px 12px;outline:none}.pdf-password-actions input:focus{border-color:rgba(84,169,255,.55);box-shadow:0 0 0 3px rgba(84,169,255,.07)}.pdf-password-box>small{display:block;margin-top:8px;font-size:9px;color:#72889f}.pdf-password-box.error{border-color:rgba(255,107,122,.32);background:rgba(255,107,122,.045)}.pdf-password-box.error .pdf-password-copy strong{color:#ff9aa4}
 .payreport-summary{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.payreport-summary article{border:1px solid var(--line);border-radius:13px;padding:11px;background:rgba(255,255,255,.018)}.payreport-summary .source-month-warning{grid-column:1/-1;border-color:rgba(255,107,122,.25);background:rgba(255,107,122,.045)}.payreport-summary .source-month-warning b{color:#ffadb5}.payreport-summary small{display:block;color:#6f87a0;font-size:8px;text-transform:uppercase;letter-spacing:.08em}.payreport-summary b{display:block;margin-top:5px;font-size:14px}
 .pay-result-shell{margin-top:14px}.pay-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}.pay-kpi{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.02)}.pay-kpi small{display:block;color:#7b92aa;font-size:9px}.pay-kpi strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.035em}.pay-kpi.highlight{border-color:rgba(94,234,212,.2);background:rgba(94,234,212,.035)}.pay-breakdown{margin-top:14px;overflow:auto}.pay-breakdown table{width:100%;border-collapse:collapse;font-size:10px}.pay-breakdown th,.pay-breakdown td{padding:10px;border-bottom:1px solid var(--line);text-align:right}.pay-breakdown th:first-child,.pay-breakdown td:first-child{text-align:left}.pay-breakdown th{color:#748ba4;font-size:8px;text-transform:uppercase;letter-spacing:.08em}.pay-breakdown .total td{font-weight:800;color:#eef7ff}
-.calibration-card{margin-top:14px}.calibration-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;margin-top:14px}.calibration-flow.four{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr}.calibration-flow span{border:1px solid var(--line);border-radius:15px;padding:14px;background:rgba(255,255,255,.018)}.calibration-flow b,.calibration-flow small{display:block}.calibration-flow b{font-size:13px}.calibration-flow small{font-size:9px;color:#7289a2;margin-top:4px}.calibration-flow i{font-style:normal;color:#5de6ff}
+.calibration-card{margin-top:14px}.calibration-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;margin-top:14px}.calibration-flow.four{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr}.calibration-flow.five{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr}.calibration-flow span{border:1px solid var(--line);border-radius:15px;padding:14px;background:rgba(255,255,255,.018)}.calibration-flow b,.calibration-flow small{display:block}.calibration-flow b{font-size:13px}.calibration-flow small{font-size:9px;color:#7289a2;margin-top:4px}.calibration-flow i{font-style:normal;color:#5de6ff}
 @media(max-width:1100px){.pay-intel-grid{grid-template-columns:1fr}.pay-config-grid{grid-template-columns:repeat(2,1fr)}.pay-kpis{grid-template-columns:repeat(2,1fr)}.pay-cycle-head{align-items:flex-start;flex-direction:column}.pay-cycle-map{grid-template-columns:1fr}.pay-cycle-map>i{transform:rotate(90deg);justify-self:center}}
 .beta-note{border:1px solid rgba(84,169,255,.15);border-radius:13px;padding:10px 12px;background:rgba(84,169,255,.04);color:#7fa1c5;font-size:9px;line-height:1.5;margin-top:12px}
 .roster-shell{max-width:1040px}
@@ -210,13 +210,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.44 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.45 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.44</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.45</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -306,7 +306,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.44</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.45</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -374,7 +374,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.44</span><h2>Estimate the payslip you will actually receive.</h2><p>Choose the payslip month first. Pay Intelligence automatically links the current month's fixed salary with the previous month's activity, PayReport and Travel Expenses.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.45</span><h2>Estimate the payslip you will actually receive.</h2><p>Choose the payslip month first. Pay Intelligence automatically links the current month's fixed salary with the previous month's activity, PayReport and Travel Expenses.</p></div></div>
 
   <div class="ops-card glass pay-cycle-card">
     <div class="pay-cycle-head"><div><div class="eyebrow">01 · PAYSLIP TARGET</div><h3>Which payslip do you want to estimate?</h3><p>For a June payslip, the fixed salary is June while variable activity and travel expenses normally come from May.</p></div>
@@ -425,7 +425,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   </div>
 
   <div class="ops-card glass payreport-card">
-    <div class="payreport-head"><div><div class="eyebrow">05 · TRAVEL EXPENSES</div><h3>Upload the required Travel Expenses report</h3><p id="travelRequirement">For this payslip, upload the Travel Expenses report for the previous activity month.</p></div><span class="result-status review" id="travelStatus">Required month</span></div>
+    <div class="payreport-head"><div><div class="eyebrow">05 · EXPENSE REPORT / SPESEN</div><h3>Upload the monthly Eurowings Expenses Report</h3><p id="expenseRequirement">This is the operational source for duty-travel days and overnights. Pay Intelligence calculates the expected CLA travel allowance independently from it.</p></div><span class="result-status review" id="expenseStatus">Required month</span></div>
+    <div class="payreport-drop" id="expenseDrop"><input type="file" id="expenseFile" accept=".pdf" hidden><strong>Drop Expenses Report / Spesen PDF here</strong><span>or</span><button class="secondary" type="button" id="chooseExpense">Choose Expenses Report</button><small>PDF is read locally in your browser.</small></div>
+    <div id="expenseSummary" class="payreport-summary" style="display:none"></div>
+  </div>
+
+  <div class="ops-card glass payreport-card">
+    <div class="payreport-head"><div><div class="eyebrow">06 · TRAVEL EXPENSES PAYROLL</div><h3>Upload the Travel Expenses payroll transfer</h3><p id="travelRequirement">This report confirms what Eurowings transferred to payroll for the previous activity month. It is cross-checked against the Expenses Report / Spesen calculation.</p></div><span class="result-status review" id="travelStatus">Required month</span></div>
     <div class="payreport-drop" id="travelDrop"><input type="file" id="travelFile" accept=".pdf" hidden><strong>Drop Travel Expenses PDF here</strong><span>or</span><button class="secondary" type="button" id="chooseTravel">Choose Travel Expenses</button><small>PDF is read locally in your browser.</small></div>
     <div class="pdf-password-box" id="travelPasswordBox" hidden>
       <div class="pdf-password-copy"><strong>🔒 Password-protected PDF</strong><span>Enter the password used by Eurowings to open this Travel Expenses document. It is used only in this browser and is never stored.</span></div>
@@ -439,10 +445,12 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   </div>
 
   <div class="ops-card glass">
-    <div class="eyebrow">06 · MONTHLY EXTRAS</div><h3>Other monthly allowances</h3>
+    <div class="eyebrow">07 · PAYROLL FACTORS & EXTRAS</div><h3>Other monthly payroll factors</h3>
     <div class="pay-config-grid">
       <label class="field"><span>Travel allowances / per diem</span><div class="suffix-field"><input id="payPerDiem" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       <label class="field"><span>Hotel abstention</span><div class="suffix-field"><input id="payHotel" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
+      <label class="field"><span>Flight monetary benefits</span><div class="suffix-field"><input id="payFlightBenefits" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
+      <label class="field"><span>Extra payment prorata</span><div class="suffix-field"><input id="payExtraProrata" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       <label class="field"><span>Other non-taxable payment</span><div class="suffix-field"><input id="payExtraNonTaxable" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       <label class="field"><span>Payslip month</span><input id="payPayslipMonthMirror" type="month" value="2026-09" disabled></label>
     </div>
@@ -450,7 +458,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   </div>
 
   <div class="ops-card glass payreport-card">
-    <div class="payreport-head"><div><div class="eyebrow">07 · ACTUAL PAYSLIP</div><h3>Upload the payslip Eurowings actually paid</h3><p id="payslipRequirement">This closes the loop: Pay Intelligence compares the estimate with the real gross, deductions and net amount paid by Eurowings.</p></div><span class="result-status review" id="payslipStatus">Final check</span></div>
+    <div class="payreport-head"><div><div class="eyebrow">08 · ACTUAL PAYSLIP</div><h3>Upload the payslip Eurowings actually paid</h3><p id="payslipRequirement">This closes the loop: Pay Intelligence compares the estimate with the real gross, deductions and net amount paid by Eurowings.</p></div><span class="result-status review" id="payslipStatus">Final check</span></div>
     <div class="payreport-drop" id="payslipDrop"><input type="file" id="payslipFile" accept=".pdf" hidden><strong>Drop Eurowings payslip PDF here</strong><span>or</span><button class="secondary" type="button" id="choosePayslip">Choose payslip</button><small>PDF is read locally in your browser.</small></div>
     <div class="pdf-password-box" id="payslipPasswordBox" hidden>
       <div class="pdf-password-copy"><strong>🔒 Password-protected payslip</strong><span>Enter the PDF password. It is used only in this browser and is never stored.</span></div>
@@ -470,14 +478,14 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   </div>
 
   <div class="ops-card glass reconciliation-card" id="payReconciliation">
-    <div class="pay-result-head"><div><div class="eyebrow">08 · PAYROLL RECONCILIATION</div><h3 id="reconciliationTitle">Waiting for actual payslip</h3><p id="reconciliationSubtitle">Upload the real Eurowings payslip to compare forecast versus actual payroll.</p></div><span class="result-status review" id="reconciliationStatus">Pending</span></div>
+    <div class="pay-result-head"><div><div class="eyebrow">09 · PAYROLL RECONCILIATION</div><h3 id="reconciliationTitle">Waiting for actual payslip</h3><p id="reconciliationSubtitle">Upload the real Eurowings payslip to compare forecast versus actual payroll.</p></div><span class="result-status review" id="reconciliationStatus">Pending</span></div>
     <div class="pay-kpis" id="reconciliationKpis"></div>
     <div class="pay-breakdown" id="reconciliationTable"></div>
   </div>
 
   <div class="ops-card glass calibration-card">
     <div class="eyebrow">CALIBRATION MODEL</div><h3>Four linked payroll sources</h3>
-    <div class="calibration-flow four"><span><b>Roster</b><small>Forecast activity</small></span><i>→</i><span><b>PayReport</b><small>Verified FDT / ADT</small></span><i>+</i><span><b>Travel Expenses</b><small>Verified per diem</small></span><i>→</i><span><b>Payslip</b><small>Actual payroll reconciliation</small></span></div>
+    <div class="calibration-flow five"><span><b>Roster</b><small>Forecast activity</small></span><i>→</i><span><b>PayReport</b><small>Verified FDT / ADT</small></span><i>+</i><span><b>Expenses Report</b><small>CLA travel entitlement</small></span><i>↔</i><span><b>Travel Expenses</b><small>Payroll transfer</small></span><i>→</i><span><b>Payslip</b><small>Actual payroll reconciliation</small></span></div>
   </div>
 </section>
 
@@ -512,7 +520,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.44 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.45 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
 </main>
 </div>
 
@@ -794,7 +802,7 @@ function runRosterAudit(){
  card.scrollIntoView({behavior:"smooth",block:"start"});
  localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),period:parsedRoster.period,model:profile.model||"",result:result,summary:{off:summary.offDays,duty:summary.dutyDays,sectors:summary.sectors,blocks:summary.dutyBlocks.length}}));
 }
-var payReportParsed=null,travelExpensesParsed=null,travelPendingFile=null,payslipParsed=null,payslipPendingFile=null,lastPayEstimate=null;
+var payReportParsed=null,expenseReportParsed=null,travelExpensesParsed=null,travelPendingFile=null,payslipParsed=null,payslipPendingFile=null,lastPayEstimate=null;
 function eur(v){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(Number(v)||0)}
 function roleCodeFromProfile(rank){
  return rank==="Captain"?"CPT":rank==="Purser"?"PU":rank==="Flight Attendant"?"FA":"FO";
