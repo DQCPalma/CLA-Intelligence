@@ -102,15 +102,20 @@ function parseTravelExpensesText(text){
    categories.push({code,label:String(label||"").trim().replace(/\s+/g," "),amount:money(amount)});
  }
 
- // Primary: summary transfer-to-payroll rows, e.g. 2040 / 2042.
- for(const m of flat.matchAll(/\b(\d{4})\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9.\/\- ()]{2,90}?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)){
+ // Read payroll-summary account rows only from the transfer-payroll section.
+ // This avoids confusing calendar years (e.g. 2026) with payroll account codes.
+ const transferIx=flat.toLowerCase().lastIndexOf("transfer payroll");
+ const summaryFlat=transferIx>=0?flat.slice(transferIx):flat;
+ for(const m of summaryFlat.matchAll(/\b(\d{4})\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9.\/\- ()]{2,90}?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)){
    const code=m[1],label=m[2].trim(),amount=euroNumber(m[3]);
-   if(amount>0 && /^20\d\d$/.test(code))pushCategory(code,label,amount);
+   if(amount>0)pushCategory(code,label,amount);
  }
 
- // Secondary: line-by-line in case PDF.js preserved line boundaries better than reading order.
+ // Secondary: line-by-line, again restricted to rows after the transfer-payroll heading when available.
+ const transferRow=rows.findIndex(line=>/transfer\s+payroll/i.test(line));
+ const summaryRows=transferRow>=0?rows.slice(transferRow):rows;
  const codeRe=/^(\d{4})\s+(.+?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/i;
- rows.forEach(line=>{const m=line.match(codeRe);if(m&&/^20\d\d$/.test(m[1]))pushCategory(m[1],m[2],euroNumber(m[3]))});
+ summaryRows.forEach(line=>{const m=line.match(codeRe);if(m)pushCategory(m[1],m[2],euroNumber(m[3]))});
 
  // Find every explicit "Sum total" amount and take the final one.
  const totals=[];
