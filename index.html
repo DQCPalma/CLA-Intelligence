@@ -999,14 +999,20 @@ async function readExpenseReportFile(file){
 }
 function travelSummaryCards(p){
  var cats=(p.categories||[]).map(function(x){return x.code+" · "+x.label+" "+eur(x.amount)}).join("<br>"),ok=p.activityMonth===targetActivityMonth();
+ var cross=expenseMatchesTarget()&&ok?moneyUiDelta(p.total-expenseReportParsed.total):"—";
  return [
   ["Activity month",monthLabelFromKey(p.activityMonth)+(ok?" ✓":" ⚠")],
   ["Required month",monthLabelFromKey(targetActivityMonth())],
   ["Paid in payroll",monthLabelFromKey(p.payrollTransferMonth)],
   ["Trips",p.tripCount||"—"],
-  ["Travel total",eur(p.total)],
+  ["Transfer total",eur(p.total)],
+  ["Vs Expenses Report",cross],
   ["Categories",cats||"Summary detected"]
  ].map(function(x){return '<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>'}).join("");
+}
+function moneyUiDelta(v){
+ if(v==null||!Number.isFinite(Number(v)))return"—";
+ var n=Number(v);return (n>0?"+":"")+eur(n);
 }
 function isPdfPasswordError(err){
  var name=String(err?.name||""),msg=String(err?.message||"");
@@ -1036,6 +1042,8 @@ async function readTravelExpensesFile(file,password){
      validatePaySources();
      if(!travelMatchesTarget()){
        summaryBox.innerHTML+='<article class="source-month-warning"><small>Month mismatch</small><b>This Travel Expenses report belongs to '+monthLabelFromKey(travelExpensesParsed.activityMonth)+'. Upload '+monthLabelFromKey(targetActivityMonth())+' for the selected payslip.</b></article>';
+     }else if(expenseMatchesTarget()&&Math.abs(travelExpensesParsed.total-expenseReportParsed.total)>0.02){
+       summaryBox.innerHTML+='<article class="source-month-warning"><small>Transfer mismatch</small><b>Payroll transfer '+eur(travelExpensesParsed.total)+' does not match independently calculated CLA entitlement '+eur(expenseReportParsed.total)+'.</b></article>';
      }
      travelPendingFile=null;
    }else{
@@ -1240,6 +1248,12 @@ var pd=document.getElementById("payReportDrop");
 ["dragenter","dragover"].forEach(function(ev){pd.addEventListener(ev,function(e){e.preventDefault();pd.classList.add("drag")})});
 ["dragleave","drop"].forEach(function(ev){pd.addEventListener(ev,function(e){e.preventDefault();pd.classList.remove("drag")})});
 pd.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readPayReportFile(file)});
+document.getElementById("chooseExpense").addEventListener("click",function(){document.getElementById("expenseFile").click()});
+document.getElementById("expenseFile").addEventListener("change",function(){if(this.files&&this.files[0])readExpenseReportFile(this.files[0])});
+var ed=document.getElementById("expenseDrop");
+["dragenter","dragover"].forEach(function(ev){ed.addEventListener(ev,function(e){e.preventDefault();ed.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){ed.addEventListener(ev,function(e){e.preventDefault();ed.classList.remove("drag")})});
+ed.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readExpenseReportFile(file)});
 document.getElementById("chooseTravel").addEventListener("click",function(){document.getElementById("travelFile").click()});
 document.getElementById("travelFile").addEventListener("change",function(){if(this.files&&this.files[0])readTravelExpensesFile(this.files[0])});
 var td=document.getElementById("travelDrop");
