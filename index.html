@@ -863,7 +863,7 @@ function syncPayFromProfile(){
  document.getElementById("payContract").value=contractIdFromLabel(p.model||"Full-time");
  updatePayGrades();updatePayContract();
  // Default to Beckham only when user has already selected it in Pay Intelligence storage.
- try{var saved=JSON.parse(localStorage.getItem("cla-pay-settings")||"{}");if(saved.taxModel)document.getElementById("payTaxModel").value=saved.taxModel;if(saved.taxRate!=null)document.getElementById("payTaxRate").value=saved.taxRate;if(saved.grade)document.getElementById("payGrade").value=saved.grade;if(saved.payslipMonth)document.getElementById("payPayslipMonth").value=saved.payslipMonth;updatePayBase();updateTaxModel();syncPayCycle()}catch(e){}
+ try{var saved=JSON.parse(localStorage.getItem("cla-pay-settings")||"{}");if(saved.taxModel)document.getElementById("payTaxModel").value=saved.taxModel;if(saved.taxRate!=null)document.getElementById("payTaxRate").value=saved.taxRate;if(saved.grade)document.getElementById("payGrade").value=saved.grade;if(saved.payslipMonth)document.getElementById("payPayslipMonth").value=saved.payslipMonth;if(saved.flightMonetaryBenefits!=null)document.getElementById("payFlightBenefits").value=saved.flightMonetaryBenefits;if(saved.extraPaymentProrata!=null)document.getElementById("payExtraProrata").value=saved.extraPaymentProrata;updatePayBase();updateTaxModel();syncPayCycle()}catch(e){}
 }
 function targetPayslipMonth(){
  return document.getElementById("payPayslipMonth")?.value||"";
@@ -1202,7 +1202,7 @@ function runPayEstimate(){
  document.getElementById("payBreakdown").innerHTML=html;
  lastPayEstimate=r;
  renderReconciliation(r);
- localStorage.setItem("cla-pay-settings",JSON.stringify({taxModel:cfg.taxModel,taxRate:cfg.taxRate,grade:grade,role:role,contractId:cfg.contractId,payslipMonth:payslipMonth}));
+ localStorage.setItem("cla-pay-settings",JSON.stringify({taxModel:cfg.taxModel,taxRate:cfg.taxRate,grade:grade,role:role,contractId:cfg.contractId,payslipMonth:payslipMonth,flightMonetaryBenefits:cfg.flightMonetaryBenefits,extraPaymentProrata:cfg.extraPaymentProrata}));
 }
 
 document.getElementById("runRosterAudit").addEventListener("click",runRosterAudit);
