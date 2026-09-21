@@ -1117,6 +1117,8 @@ function runPayEstimate(){
  }else if(cabin)html='<div class="contract-callout"><strong>Cabin salary engine not yet authoritative.</strong> PU/FA are included in the product architecture, but we need the applicable Cabin CLA / salary tables before calculating cabin variable pay.</div>';
  else html='<div class="contract-callout"><strong>No PayReport yet.</strong> Fixed salary is calculated from the CLA table. Variable FDP/ADT will be verified when a PayReport is uploaded; roster-only variable estimation comes next.</div>';
  document.getElementById("payBreakdown").innerHTML=html;
+ lastPayEstimate=r;
+ renderReconciliation(r);
  localStorage.setItem("cla-pay-settings",JSON.stringify({taxModel:cfg.taxModel,taxRate:cfg.taxRate,grade:grade,role:role,contractId:cfg.contractId,payslipMonth:payslipMonth}));
 }
 
@@ -1181,6 +1183,21 @@ document.getElementById("unlockTravel").addEventListener("click",function(){
 });
 document.getElementById("travelPassword").addEventListener("keydown",function(e){
  if(e.key==="Enter"){e.preventDefault();document.getElementById("unlockTravel").click()}
+});
+document.getElementById("choosePayslip").addEventListener("click",function(){document.getElementById("payslipFile").click()});
+document.getElementById("payslipFile").addEventListener("change",function(){if(this.files&&this.files[0])readPayslipFile(this.files[0])});
+var psd=document.getElementById("payslipDrop");
+["dragenter","dragover"].forEach(function(ev){psd.addEventListener(ev,function(e){e.preventDefault();psd.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){psd.addEventListener(ev,function(e){e.preventDefault();psd.classList.remove("drag")})});
+psd.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readPayslipFile(file)});
+document.getElementById("unlockPayslip").addEventListener("click",function(){
+ var password=document.getElementById("payslipPassword").value;
+ if(!payslipPendingFile)return;
+ if(!password){showPayslipPassword("Enter the PDF password first.");return}
+ readPayslipFile(payslipPendingFile,password);
+});
+document.getElementById("payslipPassword").addEventListener("keydown",function(e){
+ if(e.key==="Enter"){e.preventDefault();document.getElementById("unlockPayslip").click()}
 });
 loadProfile();
 syncPayFromProfile();
