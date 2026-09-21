@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.40 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.41 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <link rel="icon" type="image/svg+xml" href="icons/ci-icon.svg">
 <style>
@@ -209,13 +209,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.40 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.41 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.40</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.41</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -305,7 +305,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.40</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.41</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -373,11 +373,24 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.40</span><h2>Estimate. Verify. Reconcile.</h2><p>Configure the crew member once, upload the PayReport when available, and build the month from CLA salary tables, contract model and tax treatment.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.41</span><h2>Estimate the payslip you will actually receive.</h2><p>Choose the payslip month first. Pay Intelligence automatically links the current month's fixed salary with the previous month's activity, PayReport and Travel Expenses.</p></div></div>
+
+  <div class="ops-card glass pay-cycle-card">
+    <div class="pay-cycle-head"><div><div class="eyebrow">01 · PAYSLIP TARGET</div><h3>Which payslip do you want to estimate?</h3><p>For a June payslip, the fixed salary is June while variable activity and travel expenses normally come from May.</p></div>
+      <label class="field payslip-month-field"><span>Payslip to estimate</span><input id="payPayslipMonth" type="month" value="2026-09"></label>
+    </div>
+    <div class="pay-cycle-map">
+      <div class="cycle-node current"><small>Payslip month</small><strong id="cyclePayslipMonth">September 2026</strong><span>Fixed salary + deductions</span></div>
+      <i>+</i>
+      <div class="cycle-node activity"><small>Required activity month</small><strong id="cycleActivityMonth">August 2026</strong><span>PayReport + Travel Expenses</span></div>
+      <i>→</i>
+      <div class="cycle-node outcome"><small>Expected documents</small><strong id="cycleDocsLabel">August 2026</strong><span id="cycleDocsText">PayReport and Travel Expenses must match this month</span></div>
+    </div>
+  </div>
 
   <div class="pay-intel-grid">
     <div class="ops-card glass">
-      <div class="eyebrow">01 · CREW & CONTRACT</div><h3>Employment profile</h3><p class="pay-lead">Cockpit contract models are mapped directly from the Spain CLA. Cabin roles are already supported in the workflow; their salary engine becomes authoritative once the Cabin CLA dataset is loaded.</p>
+      <div class="eyebrow">02 · CREW & CONTRACT</div><h3>Employment profile</h3><p class="pay-lead">Cockpit contract models are mapped directly from the Spain CLA. Cabin roles are already supported in the workflow; their salary engine becomes authoritative once the Cabin CLA dataset is loaded.</p>
       <div class="pay-config-grid">
         <label class="field"><span>Crew role</span><select id="payCrewRole"><option value="FO">First Officer (FO)</option><option value="CPT">Captain (CPT)</option><option value="PU">Purser (PU)</option><option value="FA">Flight Attendant (FA)</option></select></label>
         <label class="field"><span>Salary table year</span><select id="payYear"><option>2025</option><option selected>2026</option><option>2027</option></select></label>
@@ -392,7 +405,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
 
     <div class="ops-card glass">
-      <div class="eyebrow">02 · TAX</div><h3>Tax treatment</h3><p class="pay-lead">The tax model is independent from the employment model. Select the treatment that actually applies to the employee. Social Security is calculated automatically under the selected salary year unless an actual payslip basis is supplied.</p>
+      <div class="eyebrow">03 · TAX</div><h3>Tax treatment</h3><p class="pay-lead">The tax model is independent from the employment model. Select the treatment that actually applies to the employee. Social Security is calculated automatically under the selected salary year unless an actual payslip basis is supplied.</p>
       <div class="pay-config-grid two">
         <label class="field"><span>Tax model</span><select id="payTaxModel"></select></label>
         <label class="field"><span>Withholding rate</span><div class="suffix-field"><input id="payTaxRate" type="number" step="0.01" min="0" max="60"><b>%</b></div></label>
@@ -405,13 +418,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   </div>
 
   <div class="ops-card glass payreport-card">
-    <div class="payreport-head"><div><div class="eyebrow">03 · PAYREPORT</div><h3>Upload the Eurowings PayReport</h3><p>The PayReport is the payroll truth for FDT/ADT bucket hours for the activity month. Variable compensation is then paid retrospectively with the following month's salary.</p></div><span class="result-status review" id="payReportStatus">Optional</span></div>
+    <div class="payreport-head"><div><div class="eyebrow">04 · PAYREPORT</div><h3>Upload the required PayReport</h3><p id="payReportRequirement">For this payslip, upload the PayReport for the previous activity month.</p></div><span class="result-status review" id="payReportStatus">Required month</span></div>
     <div class="payreport-drop" id="payReportDrop"><input type="file" id="payReportFile" accept=".pdf" hidden><strong>Drop PayReport PDF here</strong><span>or</span><button class="secondary" type="button" id="choosePayReport">Choose PayReport</button><small>PDF is read locally in your browser.</small></div>
     <div id="payReportSummary" class="payreport-summary" style="display:none"></div>
   </div>
 
   <div class="ops-card glass payreport-card">
-    <div class="payreport-head"><div><div class="eyebrow">04 · TRAVEL EXPENSES</div><h3>Upload the Eurowings Travel Expenses report</h3><p>This monthly report is the payroll source for travel allowances / per diems. Pay Intelligence reads the transferred payroll total and the available expense categories automatically.</p></div><span class="result-status review" id="travelStatus">Optional</span></div>
+    <div class="payreport-head"><div><div class="eyebrow">05 · TRAVEL EXPENSES</div><h3>Upload the required Travel Expenses report</h3><p id="travelRequirement">For this payslip, upload the Travel Expenses report for the previous activity month.</p></div><span class="result-status review" id="travelStatus">Required month</span></div>
     <div class="payreport-drop" id="travelDrop"><input type="file" id="travelFile" accept=".pdf" hidden><strong>Drop Travel Expenses PDF here</strong><span>or</span><button class="secondary" type="button" id="chooseTravel">Choose Travel Expenses</button><small>PDF is read locally in your browser.</small></div>
     <div class="pdf-password-box" id="travelPasswordBox" hidden>
       <div class="pdf-password-copy"><strong>🔒 Password-protected PDF</strong><span>Enter the password used by Eurowings to open this Travel Expenses document. It is used only in this browser and is never stored.</span></div>
@@ -425,12 +438,12 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   </div>
 
   <div class="ops-card glass">
-    <div class="eyebrow">05 · MONTHLY EXTRAS</div><h3>Other monthly allowances</h3>
+    <div class="eyebrow">06 · MONTHLY EXTRAS</div><h3>Other monthly allowances</h3>
     <div class="pay-config-grid">
       <label class="field"><span>Travel allowances / per diem</span><div class="suffix-field"><input id="payPerDiem" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       <label class="field"><span>Hotel abstention</span><div class="suffix-field"><input id="payHotel" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       <label class="field"><span>Other non-taxable payment</span><div class="suffix-field"><input id="payExtraNonTaxable" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
-      <label class="field"><span>Activity month</span><input id="payPayrollMonth" type="month" value="2026-09"></label>
+      <label class="field"><span>Payslip month</span><input id="payPayslipMonthMirror" type="month" value="2026-09" disabled></label>
     </div>
     <div class="actions"><button class="primary" id="runPayEstimate">Calculate Pay Intelligence</button></div>
   </div>
@@ -442,7 +455,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
   </div>
 
   <div class="ops-card glass calibration-card">
-    <div class="eyebrow">CALIBRATION MODEL</div><h3>Three layers of truth</h3>
+    <div class="eyebrow">CALIBRATION MODEL</div><h3>Four linked payroll sources</h3>
     <div class="calibration-flow four"><span><b>Roster</b><small>Forecast activity</small></span><i>→</i><span><b>PayReport</b><small>Verified FDT / ADT</small></span><i>+</i><span><b>Travel Expenses</b><small>Verified per diem</small></span><i>→</i><span><b>Payslip</b><small>Actual paid & deductions</small></span></div>
   </div>
 </section>
@@ -478,7 +491,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.40 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.41 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
 </main>
 </div>
 
