@@ -150,11 +150,11 @@ function parseTravelExpensesText(text){
  // First look specifically for the payroll transfer accounts used by Eurowings Travel Expenses.
  // Keep this independent from PDF reading order: encrypted PDFs can return text in unusual sequences.
  for(const code of ["2040","2042"]){
-   const re=new RegExp("\\b"+code+"\\b[\\s\\S]{0,180}?([0-9][0-9.\\s]*,[0-9]{2})\\s*EUR","i");
-   const m=raw.match(re);
-   if(m){
+   const re=new RegExp("\\b"+code+"\\b[\\s\\S]{0,180}?([0-9][0-9.\\s]*,[0-9]{2})\\s*EUR","gi");
+   const vals=[...raw.matchAll(re)].map(m=>euroNumber(m[1])).filter(v=>v>0);
+   if(vals.length){
      const label=code==="2040"?"International travel without overnight":"International travel with overnight";
-     pushCategory(code,label,euroNumber(m[1]));
+     pushCategory(code,label,Math.max(...vals));
    }
  }
 
@@ -208,6 +208,82 @@ async function readTravelExpenses(file,password=""){
  if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
  const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password);
  return {...parseTravelExpensesText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
+}
+
+const EXPENSE_IATA_COUNTRY={
+ PMI:"ES",MAD:"ES",BCN:"ES",AGP:"ES",ALC:"ES",VLC:"ES",SVQ:"ES",BIO:"ES",LPA:"ES",TFS:"ES",TFN:"ES",ACE:"ES",FUE:"ES",
+ HAJ:"DE",FMO:"DE",STR:"DE",DUS:"DE",BER:"DE",MUC:"DE",NUE:"DE",LEJ:"DE",ERF:"DE",DRS:"DE",HAM:"DE",CGN:"DE",BRE:"DE",PAD:"DE",DTM:"DE",FKB:"DE",FMM:"DE",SCN:"DE",
+ VIE:"AT",SZG:"AT",LNZ:"AT",GRZ:"AT",
+ FAO:"PT",LIS:"PT",OPO:"PT",
+ ZRH:"CH",BSL:"CH",GVA:"CH",
+ PRG:"CZ",KRK:"PL",GOT:"SE",BIA:"FR",
+ HRG:"EG"
+};
+const EXPENSE_RATES={
+ intlNoOvernight:66.11,natNoOvernight:36.06,intlOvernight:91.35,natOvernight:53.34
+};
+function parseExpenseReportText(text){
+ const raw=String(text||"").replace(/\u00a0/g," ");
+ const rows=raw.split(/\r?\n/).map(x=>x.replace(/[ \t]+/g," ").trim()).filter(Boolean);
+ const flat=rows.join(" ");
+
+ let activityMonth="";
+ const per=flat.match(/Period:\s*(\d{2})([A-Za-z]{3})(20\d{2})\s*-\s*(\d{2})([A-Za-z]{3})(20\d{2})/i);
+ if(per){
+   const mm={JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12"};
+   activityMonth=per[6]+"-"+mm[per[5].slice(0,3).toUpperCase()];
+ }
+ const profile=flat.match(/\b([A-Z]{3})\s*\/\s*[A-Z0-9]+\s*\/\s*\d+\s*\/\s*(FO|CPT|PU|FA)\b/i);
+ const base=(profile?.[1]||"PMI").toUpperCase(),rank=(profile?.[2]||"").toUpperCase(),homeCountry=EXPENSE_IATA_COUNTRY[base]||"ES";
+
+ const days=[];let current=null;
+ const flush=()=>{if(current)days.push(current);current=null};
+ for(const line of rows){
+   const dm=line.match(/^(\d{2})\.[A-Za-z]{3}\b/i);
+   if(dm){flush();current={day:Number(dm[1]),lines:[line],airports:new Set(),countries:new Set(),hotel:false,hasDuty:false};}
+   else if(current)current.lines.push(line);
+   if(!current)continue;
+   for(const m of line.matchAll(/\b([A-Z]{3})\b/g)){
+     const code=m[1];
+     if(EXPENSE_IATA_COUNTRY[code]){
+       current.airports.add(code);current.countries.add(EXPENSE_IATA_COUNTRY[code]);
+     }
+   }
+   if(/\bH\s+[A-Z]{2}\s+[A-Z]{3}\b/.test(line))current.hotel=true;
+   if(/\b(?:EW\d{3,4}|DH\/|STBY|OPC|REF|CBT|SIM|C\/I|C\/O)\b/i.test(line))current.hasDuty=true;
+ }
+ flush();
+
+ const travelDays=[];
+ for(const d of days){
+   const airports=[...d.airports],countries=[...d.countries];
+   const away=airports.some(a=>a!==base);
+   if(!away)continue;
+   const international=countries.some(cc=>cc!==homeCountry);
+   const overnight=d.hotel || d.lines.some(l=>/\bC\/O\b.*\b([A-Z]{3})\b/i.test(l)&&!new RegExp("\\b"+base+"\\b").test(l));
+   const key=international?(overnight?"intlOvernight":"intlNoOvernight"):(overnight?"natOvernight":"natNoOvernight");
+   travelDays.push({day:d.day,airports,countries,international,overnight,key,rate:EXPENSE_RATES[key]});
+ }
+ const byType={intlNoOvernight:0,intlOvernight:0,natNoOvernight:0,natOvernight:0};
+ travelDays.forEach(d=>byType[d.key]++);
+ const calculated=money(travelDays.reduce((a,d)=>a+d.rate,0));
+
+ // CLA minimum travel allowance for active cockpit months.
+ const cockpit=rank==="FO"||rank==="CPT";
+ const anyOperationalDuty=days.some(d=>d.hasDuty);
+ const minimum=cockpit&&anyOperationalDuty?(rank==="CPT"?750:500):0;
+ const total=money(Math.max(calculated,minimum||0));
+
+ return {
+   activityMonth,base,rank,homeCountry,days:travelDays,counts:byType,
+   calculated,minimum,total,minimumApplied:minimum>0&&calculated<minimum,
+   parsed:!!activityMonth,source:"Eurowings Expenses Report / Spesen"
+ };
+}
+async function readExpenseReport(file,password=""){
+ if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
+ const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password,{layout:"rows"});
+ return {...parseExpenseReportText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
 }
 function parsePayslipText(text){
  const raw=String(text||"").replace(/\u00a0/g," ");
@@ -339,6 +415,8 @@ function reconcileEstimate(estimate,payslip){
    fixed:payslip.claSalary,
    variable:payslip.variable?.total,
    travel:payslip.travelTotal,
+   flightBenefits:payslip.flightMonetaryBenefits,
+   extraProrata:payslip.extraPaymentProrata,
    gross:payslip.totalPayments,
    tax:payslip.deductions?.taxTotal,
    ss:payslip.deductions?.ssTotal,
@@ -347,6 +425,7 @@ function reconcileEstimate(estimate,payslip){
  };
  const predicted={
    fixed:estimate.fixed,variable:estimate.variable?.total,travel:estimate.perDiem,
+   flightBenefits:estimate.flightMonetaryBenefits,extraProrata:estimate.extraPaymentProrata,
    gross:estimate.gross,tax:estimate.tax,ss:estimate.ss,
    deductions:money((estimate.tax||0)+(estimate.ss||0)),net:estimate.net
  };
@@ -364,8 +443,13 @@ function estimate(cfg){
  const cockpit=role==="FO"||role==="CPT";
  const variable=cockpit?variableFromBuckets(base,cfg.buckets||{}):{rows:[],total:0,rates:null};
  const perDiem=money(cfg.perDiem||0),hotel=money(cfg.hotel||0),extraTaxable=money(cfg.extraTaxable||0),extraNonTaxable=money(cfg.extraNonTaxable||0);
+ const flightMonetaryBenefits=money(cfg.flightMonetaryBenefits||0);
+ const extraPaymentProrata=money(cfg.extraPaymentProrata||cfg.ssProrata||0);
+
+ // Cash gross excludes non-cash flight monetary benefits and SS-only extra-payment prorata.
  const gross=money(fixed+variable.total+perDiem+hotel+extraTaxable+extraNonTaxable);
- const taxable=money(fixed+variable.total+extraTaxable);
+ const cashTaxable=money(fixed+variable.total+extraTaxable);
+ const taxable=money(cashTaxable+flightMonetaryBenefits);
  const taxModel=TAX_MODELS.find(x=>x.id===cfg.taxModel)||TAX_MODELS[0];
  const taxRate=Number(cfg.taxRate??taxModel.rate??0);
  const tax=money(taxable*taxRate/100);
@@ -373,8 +457,8 @@ function estimate(cfg){
  // Spanish employee Social Security estimate. Manual basis remains available as an override.
  const ssMax=year===2026?5101.20:null;
  const manualSS=cfg.ssBase!==undefined&&cfg.ssBase!==null&&cfg.ssBase!==""?Number(cfg.ssBase):null;
- const ssProrata=money(cfg.ssProrata||0);
- const ssUncapped=money(taxable+ssProrata);
+ const ssProrata=extraPaymentProrata;
+ const ssUncapped=money(cashTaxable+flightMonetaryBenefits+extraPaymentProrata);
  const ssBase=manualSS!==null?manualSS:(ssMax?Math.min(ssUncapped,ssMax):ssUncapped);
  const ssCore=money(ssBase*0.065); // 4.70% common + 0.15% MEI + 1.55% unemployment + 0.10% training
 
@@ -387,7 +471,7 @@ function estimate(cfg){
  }
  const ss=money(ssCore+solidarity);
  const net=money(gross-tax-ss);
- return {available:true,base,remunerationPct:rem,fixed,variable,variableSupported:cockpit,perDiem,hotel,extraTaxable,extraNonTaxable,gross,taxable,taxRate,tax,ssBase,ssUncapped,ssProrata,ssCore,solidarity,ss,ssAuto:manualSS===null,net,contract:ct,taxModel};
+ return {available:true,base,remunerationPct:rem,fixed,variable,variableSupported:cockpit,perDiem,hotel,extraTaxable,extraNonTaxable,flightMonetaryBenefits,extraPaymentProrata,gross,cashTaxable,taxable,taxRate,tax,ssBase,ssUncapped,ssProrata,ssCore,solidarity,ss,ssAuto:manualSS===null,net,contract:ct,taxModel};
 }
-window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,monthKeyFromDateString,nextMonthKey,previousMonthKey,parseTravelExpensesText,readTravelExpenses,parsePayslipText,readPayslip,reconcileEstimate,estimate});
+window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,EXPENSE_RATES,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,monthKeyFromDateString,nextMonthKey,previousMonthKey,parseTravelExpensesText,readTravelExpenses,parseExpenseReportText,readExpenseReport,parsePayslipText,readPayslip,reconcileEstimate,estimate});
 })();
