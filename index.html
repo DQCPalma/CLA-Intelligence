@@ -932,25 +932,31 @@ function syncPayCycle(){
  updatePayContract();
  validatePaySources();
 }
+function setSourceCardState(id,state){
+ var card=document.getElementById(id);if(!card)return;
+ card.classList.toggle("verified-source",state==="ok"||state==="review");
+ card.classList.toggle("mismatch-source",state==="review");
+}
 function validatePaySources(){
  var expected=targetActivityMonth(),target=targetPayslipMonth(),pSt=document.getElementById("payReportStatus"),eSt=document.getElementById("expenseStatus"),tSt=document.getElementById("travelStatus"),sSt=document.getElementById("payslipStatus");
+
  if(payReportParsed){
-   if(payReportMatchesTarget()){pSt.className="result-status ok";pSt.textContent="Correct month ✓"}
-   else{pSt.className="result-status risk";pSt.textContent="Wrong month";}
- }else{pSt.className="result-status review";pSt.textContent="Need "+monthLabelFromKey(expected)}
+   if(payReportMatchesTarget()){pSt.className="result-status ok";pSt.textContent="Verified ✓";setSourceCardState("payReportCard","ok")}
+   else{pSt.className="result-status risk";pSt.textContent="Wrong month";setSourceCardState("payReportCard","risk")}
+ }else{pSt.className="result-status review";pSt.textContent="Need "+monthLabelFromKey(expected);setSourceCardState("payReportCard","none")}
 
  if(expenseReportParsed){
-   if(expenseMatchesTarget()){eSt.className="result-status ok";eSt.textContent="Correct month ✓"}
-   else{eSt.className="result-status risk";eSt.textContent="Wrong month"}
- }else{eSt.className="result-status review";eSt.textContent="Need "+monthLabelFromKey(expected)}
+   if(expenseMatchesTarget()){eSt.className="result-status ok";eSt.textContent="Verified ✓";setSourceCardState("expenseCard","ok")}
+   else{eSt.className="result-status risk";eSt.textContent="Wrong month";setSourceCardState("expenseCard","risk")}
+ }else{eSt.className="result-status review";eSt.textContent="Need "+monthLabelFromKey(expected);setSourceCardState("expenseCard","none")}
 
  if(travelExpensesParsed){
    if(travelMatchesTarget()){
      var cross=expenseMatchesTarget()?Math.abs(travelExpensesParsed.total-expenseReportParsed.total):0;
-     if(expenseMatchesTarget()&&cross>0.02){tSt.className="result-status review";tSt.textContent="Month OK · mismatch"}
-     else{tSt.className="result-status ok";tSt.textContent="Correct month ✓"}
-   }else{tSt.className="result-status risk";tSt.textContent="Wrong month"}
- }else{tSt.className="result-status review";tSt.textContent="Need "+monthLabelFromKey(expected)}
+     if(expenseMatchesTarget()&&cross>0.02){tSt.className="result-status review";tSt.textContent="Month OK · mismatch";setSourceCardState("travelCard","review")}
+     else{tSt.className="result-status ok";tSt.textContent="Verified ✓";setSourceCardState("travelCard","ok")}
+   }else{tSt.className="result-status risk";tSt.textContent="Wrong month";setSourceCardState("travelCard","risk")}
+ }else{tSt.className="result-status review";tSt.textContent="Need "+monthLabelFromKey(expected);setSourceCardState("travelCard","none")}
 
  var travelValue=0;
  if(expenseMatchesTarget()&&travelMatchesTarget()){
@@ -961,9 +967,9 @@ function validatePaySources(){
 
  if(sSt){
    if(payslipParsed){
-     if(payslipMatchesTarget()){sSt.className="result-status ok";sSt.textContent="Correct month ✓"}
-     else{sSt.className="result-status risk";sSt.textContent="Wrong month"}
-   }else{sSt.className="result-status review";sSt.textContent="Need "+monthLabelFromKey(target)}
+     if(payslipMatchesTarget()){sSt.className="result-status ok";sSt.textContent="Verified ✓";setSourceCardState("payslipCard","ok")}
+     else{sSt.className="result-status risk";sSt.textContent="Wrong month";setSourceCardState("payslipCard","risk")}
+   }else{sSt.className="result-status review";sSt.textContent="Need "+monthLabelFromKey(target);setSourceCardState("payslipCard","none")}
  }
 }
 function paySummaryCards(p){
