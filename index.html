@@ -885,6 +885,8 @@ function syncPayCycle(){
  document.getElementById("cycleDocsText").textContent="PayReport + Travel Expenses for "+monthLabelFromKey(activity);
  document.getElementById("payReportRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the PayReport for "+monthLabelFromKey(activity)+".";
  document.getElementById("travelRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the Travel Expenses report for "+monthLabelFromKey(activity)+".";
+ document.getElementById("payslipRequirement").textContent="Upload the actual Eurowings payslip for "+monthLabelFromKey(payslip)+" to reconcile estimated versus paid payroll.";
+ if(lastPayEstimate)renderReconciliation(lastPayEstimate);
  var y=Number((payslip||"").slice(0,4));
  if([2025,2026,2027].includes(y)&&String(document.getElementById("payYear").value)!==String(y)){
    document.getElementById("payYear").value=String(y);updatePayGrades();
