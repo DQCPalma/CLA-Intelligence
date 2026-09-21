@@ -922,7 +922,8 @@ function runPayEstimate(){
  if(!r.available){title.textContent="Salary table needs input";sub.textContent=r.reason;conf.className="result-status review";conf.textContent="Manual input";document.getElementById("payKpis").innerHTML="";document.getElementById("payBreakdown").innerHTML="";return}
  var hasReport=!!payReportParsed,hasTravel=!!travelExpensesParsed,cabin=role==="PU"||role==="FA";
  title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":(hasTravel?"Payroll inputs verified":"PayReport verified salary model")):(hasTravel?"Travel expenses verified":"Roster-era salary estimate setup");
- var activityMonth=document.getElementById("payPayrollMonth").value,payoutMonth=window.CLA_PAY_ENGINE.nextMonthKey(activityMonth);\n sub.textContent=(activityMonth?monthLabelFromKey(activityMonth)+" activity"+(payoutMonth?" → paid in "+monthLabelFromKey(payoutMonth):""):"Activity month not set")+" · "+(hasReport?"PayReport verified":"No PayReport uploaded")+" · "+(hasTravel?("Travel Expenses "+eur(travelExpensesParsed.total)+" verified"):"travel allowances manual")+" · "+r.contract.label+" · "+r.taxModel.label;
+ var activityMonth=document.getElementById("payPayrollMonth").value,payoutMonth=window.CLA_PAY_ENGINE.nextMonthKey(activityMonth);
+ sub.textContent=(activityMonth?monthLabelFromKey(activityMonth)+" activity"+(payoutMonth?" → paid in "+monthLabelFromKey(payoutMonth):""):"Activity month not set")+" · "+(hasReport?"PayReport verified":"No PayReport uploaded")+" · "+(hasTravel?("Travel Expenses "+eur(travelExpensesParsed.total)+" verified"):"travel allowances manual")+" · "+r.contract.label+" · "+r.taxModel.label;
  conf.className="result-status "+(hasReport&&hasTravel&&!cabin?"ok":"review");conf.textContent=hasReport&&hasTravel&&!cabin?"Verified inputs":hasReport&&!cabin?"PayReport verified":hasTravel?"Travel verified":"Estimate";
  var items=[
    ["Full-time basic",eur(r.base),""],
