@@ -88,7 +88,8 @@ function estimate(cfg){
  if(!base)return {available:false,reason:"Salary table is not loaded for this crew role/year. Enter the full-time monthly basic salary manually."};
  const ct=contract(cfg.contractId),rem=Number(cfg.remunerationPct??ct.remuneration??100);
  const fixed=money(base*rem/100);
- const variable=variableFromBuckets(base,cfg.buckets||{});
+ const cockpit=role==="FO"||role==="CPT";
+ const variable=cockpit?variableFromBuckets(base,cfg.buckets||{}):{rows:[],total:0,rates:null};
  const perDiem=money(cfg.perDiem||0),hotel=money(cfg.hotel||0),extraTaxable=money(cfg.extraTaxable||0),extraNonTaxable=money(cfg.extraNonTaxable||0);
  const gross=money(fixed+variable.total+perDiem+hotel+extraTaxable+extraNonTaxable);
  const taxable=money(fixed+variable.total+extraTaxable);
@@ -98,7 +99,7 @@ function estimate(cfg){
  const ssBase=cfg.ssBase!==undefined&&cfg.ssBase!==null&&cfg.ssBase!==""?Number(cfg.ssBase):null;
  const ss=ssBase===null?null:money(Math.min(ssBase,year===2026?5101.20:ssBase)*0.065);
  const net=ss===null?null:money(gross-tax-ss);
- return {available:true,base,remunerationPct:rem,fixed,variable,perDiem,hotel,extraTaxable,extraNonTaxable,gross,taxable,taxRate,tax,ssBase,ss,net,contract:ct,taxModel};
+ return {available:true,base,remunerationPct:rem,fixed,variable,variableSupported:cockpit,perDiem,hotel,extraTaxable,extraNonTaxable,gross,taxable,taxRate,tax,ssBase,ss,net,contract:ct,taxModel};
 }
 window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,estimate});
 })();
