@@ -76,10 +76,12 @@ function parseText(text,period){
   Object.values(grouped).forEach(rows=>rows.forEach((r,i)=>{const pf=rows.length===1||(rows.length===2&&i===0)||(rows.length>=3&&i<2);r.role=pf?"PF":"PM"}));
   return unique;
 }
-async function pdfText(file){
+async function pdfText(file,password=""){
   if(typeof pdfjsLib==="undefined")throw new Error("PDF engine unavailable");
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,out=[],pages=[];
+  const params={data:new Uint8Array(await file.arrayBuffer())};
+  if(password)params.password=password;
+  const pdf=await pdfjsLib.getDocument(params).promise,out=[],pages=[];
   for(let p=1;p<=pdf.numPages;p++){
     const page=await pdf.getPage(p),content=await page.getTextContent(),viewport=page.getViewport({scale:1}),matrix=viewport.transform;
     const items=content.items.filter(i=>i.str?.trim()).map(i=>{const x=i.transform[4],y=i.transform[5];return{x:matrix[0]*x+matrix[2]*y+matrix[4],y:matrix[1]*x+matrix[3]*y+matrix[5],s:i.str.trim()}});
