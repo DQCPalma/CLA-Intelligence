@@ -260,9 +260,43 @@ function parsePayslipText(text){
  const travelRows=rows.filter(x=>/Internat\.?\s*travel/i.test(x)).map(lastNum).filter(v=>v!=null&&v>0);
  const travelTotal=money(travelRows.reduce((a,v)=>a+v,0));
 
- const totalPayments=lastAmount(/Total\s+Payments/i);
- const totalDeductions=lastAmount(/Total\s+Deductions/i);
- const netAmount=lastAmount(/Net\s+amount/i);
+ let totalPayments=lastAmount(/Total\s+Payments/i);
+ let totalDeductions=lastAmount(/Total\s+Deductions/i);
+ let netAmount=lastAmount(/Net\s+amount/i);
+
+ // Eurowings payslips often render the summary as:
+ // "Total Payments   Total Deductions" on one visual row,
+ // then "5743.93   1547.57" on the next row, and "Net amount" / "4196.36" below.
+ // PDF extraction can therefore separate labels from their values.
+ if(totalPayments==null || totalDeductions==null){
+   const paired=flat.match(/Total\s+Payments\s+Total\s+Deductions[\s\S]{0,80}?([0-9][0-9.,]+)\s+([0-9][0-9.,]+)/i);
+   if(paired){
+     if(totalPayments==null)totalPayments=num(paired[1]);
+     if(totalDeductions==null)totalDeductions=num(paired[2]);
+   }
+ }
+ if(netAmount==null){
+   const netFlat=flat.match(/Net\s+amount[\s\S]{0,50}?([0-9][0-9.,]+)/i);
+   if(netFlat)netAmount=num(netFlat[1]);
+ }
+
+ // Row-neighbour fallback for PDFs where labels and values are split into separate text rows.
+ function amountAfterRow(labelPattern,which){
+   const idx=rows.findIndex(line=>labelPattern.test(line));
+   if(idx<0)return null;
+   for(let step=1;step<=3&&idx+step<rows.length;step++){
+     const a=nums(rows[idx+step]);
+     if(a.length){
+       if(which==="first")return a[0];
+       if(which==="second"&&a.length>1)return a[1];
+       return a[a.length-1];
+     }
+   }
+   return null;
+ }
+ if(totalPayments==null)totalPayments=amountAfterRow(/Total\s+Payments/i,"first");
+ if(totalDeductions==null)totalDeductions=amountAfterRow(/Total\s+Deductions/i,"second");
+ if(netAmount==null)netAmount=amountAfterRow(/Net\s+amount/i,"last");
 
  const ssNonIndustrial=lastAmount(/Employee\s+non-ind\.\s*risks/i);
  const ssUnemployment=lastAmount(/Employee\s+unemployment/i);
