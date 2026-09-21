@@ -961,6 +961,42 @@ async function readPayReportFile(file){
    }
  }catch(err){payReportParsed=null;st.className="result-status risk";st.textContent="Could not read";document.getElementById("payReportSummary").style.display="none"}
 }
+function expenseSummaryCards(p){
+ var c=p.counts||{},ok=p.activityMonth===targetActivityMonth();
+ var detail=[
+   (c.intlNoOvernight||0)+" × international no overnight",
+   (c.intlOvernight||0)+" × international overnight",
+   (c.natNoOvernight||0)+" × national no overnight",
+   (c.natOvernight||0)+" × national overnight"
+ ].filter(function(x){return !x.startsWith("0 ×")}).join("<br>");
+ return [
+  ["Activity month",monthLabelFromKey(p.activityMonth)+(ok?" ✓":" ⚠")],
+  ["Travel days",(p.days||[]).length],
+  ["CLA calculated",eur(p.calculated)],
+  ["CLA minimum",p.minimum?eur(p.minimum):"—"],
+  ["Expected allowance",eur(p.total)+(p.minimumApplied?" · minimum applied":"")],
+  ["Breakdown",detail||"No qualifying travel detected"]
+ ].map(function(x){return '<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>'}).join("");
+}
+async function readExpenseReportFile(file){
+ var st=document.getElementById("expenseStatus"),box=document.getElementById("expenseSummary");
+ st.className="result-status review";st.textContent="Reading…";
+ try{
+   expenseReportParsed=await window.CLA_PAY_ENGINE.readExpenseReport(file);
+   if(!expenseReportParsed.parsed)throw new Error("Expense Report month not recognised");
+   box.style.display="grid";box.innerHTML=expenseSummaryCards(expenseReportParsed);
+   validatePaySources();
+   if(!expenseMatchesTarget()){
+     box.innerHTML+='<article class="source-month-warning"><small>Month mismatch</small><b>This Expenses Report belongs to '+monthLabelFromKey(expenseReportParsed.activityMonth)+'. Upload '+monthLabelFromKey(targetActivityMonth())+' for the selected payslip.</b></article>';
+   }
+   if(travelMatchesTarget()&&expenseMatchesTarget()&&Math.abs(travelExpensesParsed.total-expenseReportParsed.total)>0.02){
+     box.innerHTML+='<article class="source-month-warning"><small>Payroll transfer mismatch</small><b>CLA entitlement '+eur(expenseReportParsed.total)+' vs Travel Expenses transfer '+eur(travelExpensesParsed.total)+'. Pay Intelligence will use the independently calculated CLA entitlement until the transfer report is reconciled.</b></article>';
+   }
+ }catch(err){
+   expenseReportParsed=null;st.className="result-status risk";st.textContent="Could not read";
+   box.style.display="grid";box.innerHTML='<article><small>Expenses Report error</small><b>'+String(err?.message||"Could not process document")+'</b></article>';
+ }
+}
 function travelSummaryCards(p){
  var cats=(p.categories||[]).map(function(x){return x.code+" · "+x.label+" "+eur(x.amount)}).join("<br>"),ok=p.activityMonth===targetActivityMonth();
  return [
