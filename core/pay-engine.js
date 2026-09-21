@@ -116,9 +116,9 @@ function parseTravelExpensesText(text){
  const intlOvernight=money(categories.filter(x=>/internat.*(?:with\s+ove|with\s+overnight)/i.test(x.label)&&!/without/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
  return {total,categories,payrollMonth,tripCount,intlNoOvernight,intlOvernight,source:"Eurowings Travel Expenses"};
 }
-async function readTravelExpenses(file){
+async function readTravelExpenses(file,password=""){
  if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
- const res=await window.CLA_ROSTER_ENGINE.pdfText(file);
+ const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password);
  return {...parseTravelExpensesText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
 }
 function estimate(cfg){
