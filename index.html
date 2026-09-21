@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.38 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.39 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <link rel="icon" type="image/svg+xml" href="icons/ci-icon.svg">
 <style>
@@ -209,13 +209,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.38 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.39 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.38</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.39</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -305,7 +305,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.38</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.39</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -373,7 +373,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.38</span><h2>Estimate. Verify. Reconcile.</h2><p>Configure the crew member once, upload the PayReport when available, and build the month from CLA salary tables, contract model and tax treatment.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.39</span><h2>Estimate. Verify. Reconcile.</h2><p>Configure the crew member once, upload the PayReport when available, and build the month from CLA salary tables, contract model and tax treatment.</p></div></div>
 
   <div class="pay-intel-grid">
     <div class="ops-card glass">
@@ -477,7 +477,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.38 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.39 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
 </main>
 </div>
 
@@ -867,24 +867,37 @@ function hideTravelPassword(){
  input.value="";box.hidden=true;box.classList.remove("error");
 }
 async function readTravelExpensesFile(file,password){
- var st=document.getElementById("travelStatus");st.className="result-status review";st.textContent=password?"Unlocking…":"Reading…";
+ var st=document.getElementById("travelStatus"),summaryBox=document.getElementById("travelSummary");
+ st.className="result-status review";st.textContent=password?"Unlocking…":"Reading…";
  travelPendingFile=file||travelPendingFile;
  try{
    travelExpensesParsed=await window.CLA_PAY_ENGINE.readTravelExpenses(travelPendingFile,password||"");
-   if(!travelExpensesParsed.total)throw new Error("Travel total not found");
-   st.className="result-status ok";st.textContent="Verified";
-   var box=document.getElementById("travelSummary");box.style.display="grid";box.innerHTML=travelSummaryCards(travelExpensesParsed);
-   document.getElementById("payPerDiem").value=travelExpensesParsed.total.toFixed(2);
-   if(travelExpensesParsed.payrollMonth)document.getElementById("payPayrollMonth").value=travelExpensesParsed.payrollMonth;
-   hideTravelPassword();travelPendingFile=null;
+   // If we got this far, decryption/opening succeeded. Parsing is a separate step.
+   hideTravelPassword();
+
+   if(travelExpensesParsed.total>0){
+     st.className="result-status ok";st.textContent="Verified";
+     summaryBox.style.display="grid";summaryBox.innerHTML=travelSummaryCards(travelExpensesParsed);
+     document.getElementById("payPerDiem").value=travelExpensesParsed.total.toFixed(2);
+     if(travelExpensesParsed.payrollMonth)document.getElementById("payPayrollMonth").value=travelExpensesParsed.payrollMonth;
+     travelPendingFile=null;
+   }else{
+     st.className="result-status review";st.textContent="Unlocked · review";
+     summaryBox.style.display="grid";
+     summaryBox.innerHTML='<article><small>PDF security</small><b>Unlocked ✓</b></article><article><small>Payroll total</small><b>Not auto-detected</b></article><article><small>Next step</small><b>Use manual travel amount</b></article><article><small>Status</small><b>Parser review</b></article>';
+     document.getElementById("travelPasswordHint").textContent="Password accepted. The PDF opened correctly, but the payroll total was not recognised automatically.";
+     travelPendingFile=null;
+   }
  }catch(err){
-   travelExpensesParsed=null;document.getElementById("travelSummary").style.display="none";
+   travelExpensesParsed=null;summaryBox.style.display="none";
    if(isPdfPasswordError(err)){
      st.className="result-status review";st.textContent="Password required";
      showTravelPassword(password?"Incorrect password. Try again.":"This PDF is encrypted. Enter its password to continue.");
    }else{
-     st.className="result-status risk";st.textContent="Could not read";
+     st.className="result-status risk";st.textContent="PDF error";
      hideTravelPassword();travelPendingFile=null;
+     summaryBox.style.display="grid";
+     summaryBox.innerHTML='<article><small>PDF error</small><b>'+String(err?.name||"Unknown error")+'</b></article><article style="grid-column:span 3"><small>Details</small><b>'+String(err?.message||"The PDF could not be processed")+'</b></article>';
    }
  }
 }
