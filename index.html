@@ -854,6 +854,16 @@ function updatePayContract(){
  var ms=window.CLA_PAY_ENGINE.monthlyService(id,month,false);if(ms!=null)document.getElementById("payMonthlyService").value=ms;
  var extra=x.note?(" "+x.note):"";
  document.getElementById("contractCallout").innerHTML='<strong>'+x.label+'</strong> · Average service obligation '+(x.service==null?"custom":x.service+"%")+' · Level of remuneration '+(x.remuneration==null?"custom":x.remuneration+"%")+'.'+extra;
+ syncPayContextBadge();
+}
+function syncPayContextBadge(){
+ var pb=document.getElementById("profileBadge");if(!pb)return;
+ var role=document.getElementById("payCrewRole")?.value||roleCodeFromProfile(getProfile().rank||"First Officer");
+ var base=(getProfile().base||"PMI — Palma de Mallorca").indexOf("PMI")===0?"PMI":"Spain";
+ var contract=window.CLA_PAY_ENGINE?.contract?.(document.getElementById("payContract")?.value||"full");
+ pb.style.display="inline-flex";
+ pb.innerHTML='<strong>'+role+'</strong><span>'+base+' · '+(contract?.label||"Pay profile")+'</span>';
+ document.getElementById("avatar").textContent=role;
 }
 function updateTaxModel(){
  var id=document.getElementById("payTaxModel").value,x=window.CLA_PAY_ENGINE.TAX_MODELS.find(function(t){return t.id===id});
@@ -867,7 +877,17 @@ function syncPayFromProfile(){
  document.getElementById("payContract").value=contractIdFromLabel(p.model||"Full-time");
  updatePayGrades();updatePayContract();
  // Default to Beckham only when user has already selected it in Pay Intelligence storage.
- try{var saved=JSON.parse(localStorage.getItem("cla-pay-settings")||"{}");if(saved.taxModel)document.getElementById("payTaxModel").value=saved.taxModel;if(saved.taxRate!=null)document.getElementById("payTaxRate").value=saved.taxRate;if(saved.grade)document.getElementById("payGrade").value=saved.grade;if(saved.payslipMonth)document.getElementById("payPayslipMonth").value=saved.payslipMonth;if(saved.flightMonetaryBenefits!=null)document.getElementById("payFlightBenefits").value=saved.flightMonetaryBenefits;if(saved.extraPaymentProrata!=null)document.getElementById("payExtraProrata").value=saved.extraPaymentProrata;updatePayBase();updateTaxModel();syncPayCycle()}catch(e){}
+ try{
+   var saved=JSON.parse(localStorage.getItem("cla-pay-settings")||"{}");
+   if(saved.taxModel)document.getElementById("payTaxModel").value=saved.taxModel;
+   if(saved.taxRate!=null)document.getElementById("payTaxRate").value=saved.taxRate;
+   if(saved.grade)document.getElementById("payGrade").value=saved.grade;
+   if(saved.payslipMonth)document.getElementById("payPayslipMonth").value=saved.payslipMonth;
+   // V1.45 stored default zeros. Treat those as unknown in V1.46 rather than as verified payroll facts.
+   if(Number(saved.flightMonetaryBenefits)>0)document.getElementById("payFlightBenefits").value=saved.flightMonetaryBenefits;else document.getElementById("payFlightBenefits").value="";
+   if(Number(saved.extraPaymentProrata)>0)document.getElementById("payExtraProrata").value=saved.extraPaymentProrata;else document.getElementById("payExtraProrata").value="";
+   updatePayBase();updateTaxModel();syncPayCycle();
+ }catch(e){}
 }
 function targetPayslipMonth(){
  return document.getElementById("payPayslipMonth")?.value||"";
