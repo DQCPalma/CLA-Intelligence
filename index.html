@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.34 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.35 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
+<link rel="icon" type="image/svg+xml" href="icons/ci-icon.svg">
 <style>
 :root{
   --bg:#07101c;--bg2:#0a1422;--panel:rgba(15,29,48,.78);--panel2:rgba(18,35,58,.92);
@@ -26,9 +27,11 @@ button{cursor:pointer}
 .app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
 .sidebar{position:sticky;top:0;height:100vh;padding:22px 18px;border-right:1px solid var(--line);background:rgba(5,13,24,.72);backdrop-filter:blur(26px);display:flex;flex-direction:column;z-index:20}
 .brand{display:flex;align-items:center;gap:12px;padding:8px 8px 20px}
-.logo{width:42px;height:42px;border:1px solid rgba(111,177,255,.4);border-radius:14px;display:grid;place-items:center;font-weight:800;letter-spacing:-.04em;background:linear-gradient(145deg,rgba(92,169,255,.24),rgba(92,169,255,.05));box-shadow:inset 0 0 24px rgba(84,169,255,.08)}
-.brand strong{display:block;font-size:14px;letter-spacing:.01em}
-.brand small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;filter:drop-shadow(0 10px 24px rgba(84,169,255,.12));flex:0 0 auto}
+.logo img{width:44px;height:44px;display:block;border-radius:13px}
+.brand-copy{display:flex;flex-direction:column;line-height:1}
+.brand strong{display:block;font-size:13px;letter-spacing:.13em}
+.brand small{display:block;margin-top:6px;color:#7289a2;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
 .nav{display:grid;gap:7px;margin-top:6px}
 .nav button{border:1px solid transparent;background:transparent;color:#aab9cb;border-radius:13px;padding:12px 13px;text-align:left;display:flex;align-items:center;gap:10px;transition:.18s}
 .nav button:hover{background:rgba(255,255,255,.035);color:white}
@@ -186,7 +189,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 <body>
 <div class="app">
 <aside class="sidebar">
-  <div class="brand"><div class="logo">CI</div><div><strong>CLA Intelligence</strong><small>Eurowings Spain · Cockpit</small></div></div>
+  <div class="brand"><div class="logo"><img src="icons/ci-icon.svg" alt="" aria-hidden="true"></div><div class="brand-copy"><strong>CLA Intelligence</strong><small>Eurowings Spain · Cockpit</small></div></div>
   <nav class="nav" id="nav">
     <button class="active" data-view="home"><span class="ic">⌂</span>Overview</button>
     <button data-view="ask"><span class="ic">✦</span>Ask the CLA</button>
@@ -198,13 +201,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.34 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.35 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.34</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.35</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -294,7 +297,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.34</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.35</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -362,7 +365,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.34 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.35 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
   <div class="ops-grid">
     <div class="ops-card glass">
       <div class="eyebrow">TRAVEL ALLOWANCE</div><h3>Active-month minimum check</h3><p>The CLA guarantees a minimum monthly travel allowance in an active month: €500 for FO and €750 for Captain, subject to the Article 11 conditions.</p>
@@ -421,7 +424,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.34 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.35 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
 </main>
 </div>
 
