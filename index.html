@@ -815,7 +815,7 @@ function updatePayBase(){
  if(base){input.value=base.toFixed(2);input.readOnly=true}else{input.readOnly=false;if(!input.value)input.placeholder="Enter full-time basic salary"}
 }
 function updatePayContract(){
- var id=document.getElementById("payContract").value,x=window.CLA_PAY_ENGINE.contract(id),month=Number((document.getElementById("payPayrollMonth").value||"2026-01").slice(5,7))||1;
+ var id=document.getElementById("payContract").value,x=window.CLA_PAY_ENGINE.contract(id),activity=targetActivityMonth(),month=Number((activity||"2026-01").slice(5,7))||1;
  if(x.service!=null)document.getElementById("payService").value=x.service;
  if(x.remuneration!=null)document.getElementById("payRemuneration").value=x.remuneration;
  var ms=window.CLA_PAY_ENGINE.monthlyService(id,month,false);if(ms!=null)document.getElementById("payMonthlyService").value=ms;
@@ -834,12 +834,62 @@ function syncPayFromProfile(){
  document.getElementById("payContract").value=contractIdFromLabel(p.model||"Full-time");
  updatePayGrades();updatePayContract();
  // Default to Beckham only when user has already selected it in Pay Intelligence storage.
- try{var saved=JSON.parse(localStorage.getItem("cla-pay-settings")||"{}");if(saved.taxModel)document.getElementById("payTaxModel").value=saved.taxModel;if(saved.taxRate!=null)document.getElementById("payTaxRate").value=saved.taxRate;if(saved.grade)document.getElementById("payGrade").value=saved.grade;updatePayBase();updateTaxModel()}catch(e){}
+ try{var saved=JSON.parse(localStorage.getItem("cla-pay-settings")||"{}");if(saved.taxModel)document.getElementById("payTaxModel").value=saved.taxModel;if(saved.taxRate!=null)document.getElementById("payTaxRate").value=saved.taxRate;if(saved.grade)document.getElementById("payGrade").value=saved.grade;if(saved.payslipMonth)document.getElementById("payPayslipMonth").value=saved.payslipMonth;updatePayBase();updateTaxModel();syncPayCycle()}catch(e){}
+}
+function targetPayslipMonth(){
+ return document.getElementById("payPayslipMonth")?.value||"";
+}
+function targetActivityMonth(){
+ return window.CLA_PAY_ENGINE?.previousMonthKey?.(targetPayslipMonth())||"";
+}
+function monthLabelFromKey(v){
+ if(!/^\d{4}-\d{2}$/.test(v||""))return v||"—";
+ var p=v.split("-"),d=new Date(Date.UTC(Number(p[0]),Number(p[1])-1,1));
+ return new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(d);
+}
+function payReportMatchesTarget(){
+ return !!(payReportParsed&&payReportParsed.activityMonth&&payReportParsed.activityMonth===targetActivityMonth());
+}
+function travelMatchesTarget(){
+ return !!(travelExpensesParsed&&travelExpensesParsed.activityMonth&&travelExpensesParsed.activityMonth===targetActivityMonth());
+}
+function syncPayCycle(){
+ var payslip=targetPayslipMonth(),activity=targetActivityMonth();
+ document.getElementById("payPayslipMonthMirror").value=payslip;
+ document.getElementById("cyclePayslipMonth").textContent=monthLabelFromKey(payslip);
+ document.getElementById("cycleActivityMonth").textContent=monthLabelFromKey(activity);
+ document.getElementById("cycleDocsLabel").textContent=monthLabelFromKey(activity);
+ document.getElementById("cycleDocsText").textContent="PayReport + Travel Expenses for "+monthLabelFromKey(activity);
+ document.getElementById("payReportRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the PayReport for "+monthLabelFromKey(activity)+".";
+ document.getElementById("travelRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the Travel Expenses report for "+monthLabelFromKey(activity)+".";
+ var y=Number((payslip||"").slice(0,4));
+ if([2025,2026,2027].includes(y)&&String(document.getElementById("payYear").value)!==String(y)){
+   document.getElementById("payYear").value=String(y);updatePayGrades();
+ }
+ updatePayContract();
+ validatePaySources();
+}
+function validatePaySources(){
+ var expected=targetActivityMonth(),pSt=document.getElementById("payReportStatus"),tSt=document.getElementById("travelStatus");
+ if(payReportParsed){
+   if(payReportMatchesTarget()){pSt.className="result-status ok";pSt.textContent="Correct month ✓"}
+   else{pSt.className="result-status risk";pSt.textContent="Wrong month";}
+ }else{pSt.className="result-status review";pSt.textContent="Need "+monthLabelFromKey(expected)}
+ if(travelExpensesParsed){
+   if(travelMatchesTarget()){
+     tSt.className="result-status ok";tSt.textContent="Correct month ✓";
+     document.getElementById("payPerDiem").value=travelExpensesParsed.total.toFixed(2);
+   }else{
+     tSt.className="result-status risk";tSt.textContent="Wrong month";
+     document.getElementById("payPerDiem").value="0";
+   }
+ }else{tSt.className="result-status review";tSt.textContent="Need "+monthLabelFromKey(expected)}
 }
 function paySummaryCards(p){
- var bucketKeys=["FDT1","FDT2","FDT3","ADT1","ADT2","ADT3"],b=p.buckets||{};
+ var bucketKeys=["FDT1","FDT2","FDT3","ADT1","ADT2","ADT3"],b=p.buckets||{},ok=p.activityMonth===targetActivityMonth();
  return [
-  ["Period",p.periodStart&&p.periodEnd?p.periodStart+" → "+p.periodEnd:"Detected"],
+  ["Activity month",monthLabelFromKey(p.activityMonth)],
+  ["Required month",monthLabelFromKey(targetActivityMonth())+(ok?" ✓":" ⚠")],
   ["Rank",p.rank||"—"],
   ["Paid-time buckets",bucketKeys.filter(function(k){return b[k]}).length+"/6"],
   ["Leave","OFF "+(p.offDays||0)+" · VAC "+(p.vacationDays||0)+" · SICK "+(p.sickDays||0)]
@@ -849,24 +899,19 @@ async function readPayReportFile(file){
  var st=document.getElementById("payReportStatus");st.className="result-status review";st.textContent="Reading…";
  try{
    payReportParsed=await window.CLA_PAY_ENGINE.readPayReport(file);
-   st.className="result-status ok";st.textContent="Verified";
    var box=document.getElementById("payReportSummary");box.style.display="grid";box.innerHTML=paySummaryCards(payReportParsed);
    if(payReportParsed.rank&&["FO","CPT"].includes(payReportParsed.rank)){document.getElementById("payCrewRole").value=payReportParsed.rank;updatePayGrades()}
-   if(payReportParsed.periodEnd){
-     var p=payReportParsed.periodEnd.split(".");
-     document.getElementById("payPayrollMonth").value=p[2]+"-"+p[1];
+   validatePaySources();
+   if(!payReportMatchesTarget()){
+     box.innerHTML+='<article class="source-month-warning"><small>Month mismatch</small><b>This PayReport belongs to '+monthLabelFromKey(payReportParsed.activityMonth)+'. Upload '+monthLabelFromKey(targetActivityMonth())+' for the selected payslip.</b></article>';
    }
  }catch(err){payReportParsed=null;st.className="result-status risk";st.textContent="Could not read";document.getElementById("payReportSummary").style.display="none"}
 }
-function monthLabelFromKey(v){
- if(!/^\d{4}-\d{2}$/.test(v||""))return v||"—";
- var p=v.split("-"),d=new Date(Date.UTC(Number(p[0]),Number(p[1])-1,1));
- return new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(d);
-}
 function travelSummaryCards(p){
- var cats=(p.categories||[]).map(function(x){return x.code+" · "+x.label+" "+eur(x.amount)}).join("<br>");
+ var cats=(p.categories||[]).map(function(x){return x.code+" · "+x.label+" "+eur(x.amount)}).join("<br>"),ok=p.activityMonth===targetActivityMonth();
  return [
-  ["Activity month",monthLabelFromKey(p.activityMonth)],
+  ["Activity month",monthLabelFromKey(p.activityMonth)+(ok?" ✓":" ⚠")],
+  ["Required month",monthLabelFromKey(targetActivityMonth())],
   ["Paid in payroll",monthLabelFromKey(p.payrollTransferMonth)],
   ["Trips",p.tripCount||"—"],
   ["Travel total",eur(p.total)],
@@ -897,10 +942,11 @@ async function readTravelExpensesFile(file,password){
    hideTravelPassword();
 
    if(travelExpensesParsed.total>0){
-     st.className="result-status ok";st.textContent="Verified";
      summaryBox.style.display="grid";summaryBox.innerHTML=travelSummaryCards(travelExpensesParsed);
-     document.getElementById("payPerDiem").value=travelExpensesParsed.total.toFixed(2);
-     if(travelExpensesParsed.activityMonth)document.getElementById("payPayrollMonth").value=travelExpensesParsed.activityMonth;
+     validatePaySources();
+     if(!travelMatchesTarget()){
+       summaryBox.innerHTML+='<article class="source-month-warning"><small>Month mismatch</small><b>This Travel Expenses report belongs to '+monthLabelFromKey(travelExpensesParsed.activityMonth)+'. Upload '+monthLabelFromKey(targetActivityMonth())+' for the selected payslip.</b></article>';
+     }
      travelPendingFile=null;
    }else{
      st.className="result-status review";st.textContent="Unlocked · review";
@@ -923,21 +969,21 @@ async function readTravelExpensesFile(file,password){
  }
 }
 function runPayEstimate(){
- var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),grade=Number(document.getElementById("payGrade").value);
+ var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),grade=Number(document.getElementById("payGrade").value),payslipMonth=targetPayslipMonth(),activityMonth=targetActivityMonth();
+ if(!payslipMonth){document.getElementById("payEstimateTitle").textContent="Choose payslip month";document.getElementById("payEstimateSubtitle").textContent="Select the payslip you want to estimate first.";return}
  if(!document.getElementById("payTaxModel").value){document.getElementById("payEstimateTitle").textContent="Select tax treatment";document.getElementById("payEstimateSubtitle").textContent="Pay Intelligence does not assume a tax regime for the employee.";document.getElementById("payConfidence").className="result-status review";document.getElementById("payConfidence").textContent="Tax setup";return}
  var cfg={
    role:role,year:year,grade:grade,contractId:document.getElementById("payContract").value,
    servicePct:n("payService"),remunerationPct:n("payRemuneration"),baseOverride:n("payBaseSalary"),
    taxModel:document.getElementById("payTaxModel").value,taxRate:n("payTaxRate"),
    ssBase:n("paySSBase"),ssProrata:0,extraTaxable:n("payExtraTaxable")||0,extraNonTaxable:n("payExtraNonTaxable")||0,
-   perDiem:n("payPerDiem")||0,hotel:n("payHotel")||0,buckets:payReportParsed?.buckets||{}
+   perDiem:travelMatchesTarget()?travelExpensesParsed.total:(n("payPerDiem")||0),hotel:n("payHotel")||0,buckets:payReportMatchesTarget()?(payReportParsed?.buckets||{}):{}
  };
  var r=window.CLA_PAY_ENGINE.estimate(cfg),title=document.getElementById("payEstimateTitle"),sub=document.getElementById("payEstimateSubtitle"),conf=document.getElementById("payConfidence");
  if(!r.available){title.textContent="Salary table needs input";sub.textContent=r.reason;conf.className="result-status review";conf.textContent="Manual input";document.getElementById("payKpis").innerHTML="";document.getElementById("payBreakdown").innerHTML="";return}
- var hasReport=!!payReportParsed,hasTravel=!!travelExpensesParsed,cabin=role==="PU"||role==="FA";
+ var hasReport=payReportMatchesTarget(),hasTravel=travelMatchesTarget(),cabin=role==="PU"||role==="FA";
  title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":(hasTravel?"Payroll inputs verified":"PayReport verified salary model")):(hasTravel?"Travel expenses verified":"Roster-era salary estimate setup");
- var activityMonth=document.getElementById("payPayrollMonth").value,payoutMonth=window.CLA_PAY_ENGINE.nextMonthKey(activityMonth);
- sub.textContent=(activityMonth?monthLabelFromKey(activityMonth)+" activity"+(payoutMonth?" → paid in "+monthLabelFromKey(payoutMonth):""):"Activity month not set")+" · "+(hasReport?"PayReport verified":"No PayReport uploaded")+" · "+(hasTravel?("Travel Expenses "+eur(travelExpensesParsed.total)+" verified"):"travel allowances manual")+" · "+r.contract.label+" · "+r.taxModel.label;
+ sub.textContent=monthLabelFromKey(payslipMonth)+" payslip = fixed salary "+monthLabelFromKey(payslipMonth)+" + variable activity "+monthLabelFromKey(activityMonth)+" · "+(hasReport?"PayReport correct month":"PayReport missing/wrong month")+" · "+(hasTravel?("Travel Expenses "+eur(travelExpensesParsed.total)+" correct month"):"Travel Expenses missing/wrong month")+" · "+r.contract.label+" · "+r.taxModel.label;
  conf.className="result-status "+(hasReport&&hasTravel&&!cabin?"ok":"review");conf.textContent=hasReport&&hasTravel&&!cabin?"Verified inputs":hasReport&&!cabin?"PayReport verified":hasTravel?"Travel verified":"Estimate";
  var items=[
    ["Full-time basic",eur(r.base),""],
@@ -958,7 +1004,7 @@ function runPayEstimate(){
  }else if(cabin)html='<div class="contract-callout"><strong>Cabin salary engine not yet authoritative.</strong> PU/FA are included in the product architecture, but we need the applicable Cabin CLA / salary tables before calculating cabin variable pay.</div>';
  else html='<div class="contract-callout"><strong>No PayReport yet.</strong> Fixed salary is calculated from the CLA table. Variable FDP/ADT will be verified when a PayReport is uploaded; roster-only variable estimation comes next.</div>';
  document.getElementById("payBreakdown").innerHTML=html;
- localStorage.setItem("cla-pay-settings",JSON.stringify({taxModel:cfg.taxModel,taxRate:cfg.taxRate,grade:grade,role:role,contractId:cfg.contractId}));
+ localStorage.setItem("cla-pay-settings",JSON.stringify({taxModel:cfg.taxModel,taxRate:cfg.taxRate,grade:grade,role:role,contractId:cfg.contractId,payslipMonth:payslipMonth}));
 }
 
 document.getElementById("runRosterAudit").addEventListener("click",runRosterAudit);
@@ -999,7 +1045,7 @@ document.getElementById("payCrewRole").addEventListener("change",function(){popu
 document.getElementById("payYear").addEventListener("change",updatePayGrades);
 document.getElementById("payGrade").addEventListener("change",updatePayBase);
 document.getElementById("payContract").addEventListener("change",updatePayContract);
-document.getElementById("payPayrollMonth").addEventListener("change",updatePayContract);
+document.getElementById("payPayslipMonth").addEventListener("change",syncPayCycle);
 document.getElementById("payTaxModel").addEventListener("change",updateTaxModel);
 document.getElementById("runPayEstimate").addEventListener("click",runPayEstimate);
 document.getElementById("choosePayReport").addEventListener("click",function(){document.getElementById("payReportFile").click()});
@@ -1025,6 +1071,7 @@ document.getElementById("travelPassword").addEventListener("keydown",function(e)
 });
 loadProfile();
 syncPayFromProfile();
+syncPayCycle();
 renderSavedRecent();
 </script>
 </body>
