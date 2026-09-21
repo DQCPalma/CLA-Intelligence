@@ -634,8 +634,9 @@ function setView(name){
  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});
  document.querySelectorAll(".nav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===name)});
  var el=document.getElementById("view-"+name);if(el)el.classList.add("active");
- var titles={home:"Your CLA, operationalized.",ask:"Ask the CLA.",situations:"Start with what happened.",topics:"Explore your rights.",roster:"Your operational roster.","roster-intelligence":"Audit the roster.",pay:"Check CLA pay.",codes:"Decode the roster.",saved:"Your operational memory.",profile:"Personalize CLA Intelligence."};
+ var titles={home:"Your CLA, operationalized.",ask:"Ask the CLA.",situations:"Start with what happened.",topics:"Explore your rights.",roster:"Your operational roster.","roster-intelligence":"Audit the roster.",pay:"Estimate & audit your pay.",codes:"Decode the roster.",saved:"Your operational memory.",profile:"Personalize CLA Intelligence."};
  document.getElementById("title").textContent=titles[name]||"CLA Intelligence";
+ if(name==="pay")syncPayContextBadge();else refreshProfileUI();
  if(name==="roster")setTimeout(function(){window.CLA_ROSTER_VIEW?.render?.()},0);window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-view]").forEach(function(b){b.addEventListener("click",function(){setView(b.dataset.view)})});
@@ -806,7 +807,7 @@ function runRosterAudit(){
  card.scrollIntoView({behavior:"smooth",block:"start"});
  localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),period:parsedRoster.period,model:profile.model||"",result:result,summary:{off:summary.offDays,duty:summary.dutyDays,sectors:summary.sectors,blocks:summary.dutyBlocks.length}}));
 }
-var payReportParsed=null,expenseReportParsed=null,travelExpensesParsed=null,travelPendingFile=null,payslipParsed=null,payslipPendingFile=null,lastPayEstimate=null;
+var payReportParsed=null,expenseReportParsed=null,travelExpensesParsed=null,travelPendingFile=null,payslipParsed=null,payslipPendingFile=null,lastPayEstimate=null,lastPayConfig=null;
 function eur(v){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(Number(v)||0)}
 function roleCodeFromProfile(rank){
  return rank==="Captain"?"CPT":rank==="Purser"?"PU":rank==="Flight Attendant"?"FA":"FO";
@@ -897,7 +898,8 @@ function syncPayCycle(){
  document.getElementById("cyclePayslipMonth").textContent=monthLabelFromKey(payslip);
  document.getElementById("cycleActivityMonth").textContent=monthLabelFromKey(activity);
  document.getElementById("cycleDocsLabel").textContent=monthLabelFromKey(activity);
- document.getElementById("cycleDocsText").textContent="PayReport + Expenses Report + Travel Expenses for "+monthLabelFromKey(activity);
+ document.getElementById("cycleActualMonth").textContent=monthLabelFromKey(payslip);
+ document.getElementById("cycleDocsText").textContent="PayReport · Expenses Report · Travel Expenses";
  document.getElementById("payReportRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the PayReport for "+monthLabelFromKey(activity)+".";
  document.getElementById("expenseRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the Expenses Report / Spesen for "+monthLabelFromKey(activity)+".";
  document.getElementById("travelRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the Travel Expenses payroll transfer for "+monthLabelFromKey(activity)+".";
