@@ -794,7 +794,7 @@ function runRosterAudit(){
  card.scrollIntoView({behavior:"smooth",block:"start"});
  localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),period:parsedRoster.period,model:profile.model||"",result:result,summary:{off:summary.offDays,duty:summary.dutyDays,sectors:summary.sectors,blocks:summary.dutyBlocks.length}}));
 }
-var payReportParsed=null,travelExpensesParsed=null,travelPendingFile=null;
+var payReportParsed=null,travelExpensesParsed=null,travelPendingFile=null,payslipParsed=null,payslipPendingFile=null,lastPayEstimate=null;
 function eur(v){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(Number(v)||0)}
 function roleCodeFromProfile(rank){
  return rank==="Captain"?"CPT":rank==="Purser"?"PU":rank==="Flight Attendant"?"FA":"FO";
