@@ -873,6 +873,9 @@ function payReportMatchesTarget(){
 function travelMatchesTarget(){
  return !!(travelExpensesParsed&&travelExpensesParsed.activityMonth&&travelExpensesParsed.activityMonth===targetActivityMonth());
 }
+function payslipMatchesTarget(){
+ return !!(payslipParsed&&payslipParsed.payslipMonth&&payslipParsed.payslipMonth===targetPayslipMonth());
+}
 function syncPayCycle(){
  var payslip=targetPayslipMonth(),activity=targetActivityMonth();
  document.getElementById("payPayslipMonthMirror").value=payslip;
