@@ -717,6 +717,15 @@ function n(id){var el=document.getElementById(id);if(!el)return null;var v=parse
 function runRosterAudit(){
  if(!parsedRoster){document.getElementById("fileStatus").textContent="Import a roster first.";return}
  var profile=getProfile(),base=(profile.base||"PMI").indexOf("PMI")===0?"PMI":"PMI";
+ if(profile.rank==="Purser"||profile.rank==="Flight Attendant"){
+   var cabinCard=document.getElementById("auditCard");cabinCard.style.display="block";
+   document.getElementById("auditStatus").className="result-status review";document.getElementById("auditStatus").textContent="Cabin dataset pending";
+   document.getElementById("auditTitle").textContent="Roster parsed — Cabin CLA not loaded yet";
+   document.getElementById("auditSubtitle").textContent="Operational roster parsing is available, but CLA compliance checks remain cockpit-only until the Cabin CLA is structured.";
+   document.getElementById("auditSummary").innerHTML='<div class="audit-stat"><small>Roster data</small><b>✓</b></div><div class="audit-stat"><small>Cabin CLA</small><b>—</b></div><div class="audit-stat"><small>Legal checks</small><b>—</b></div>';
+   document.getElementById("auditFlags").innerHTML='<div class="flag review"><div></div><div><strong>Cabin CLA source required</strong><p>PU/FA are supported as crew roles, but the current CLA rules engine is the Spain Cockpit CLA. No cockpit rule is applied to cabin crew.</p></div></div>';
+   cabinCard.scrollIntoView({behavior:"smooth",block:"start"});return;
+ }
  var summary=window.CLA_ROSTER_ENGINE.summarize(parsedRoster.records,parsedRoster.period,base);
  // Optional advanced overrides. The automatic parser remains the default source.
  var manualNights=n("mNights"),manualConsec=n("mConsecNights");
