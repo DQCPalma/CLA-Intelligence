@@ -757,11 +757,13 @@ function contractIdFromLabel(label){
 }
 function populatePayContracts(){
  var sel=document.getElementById("payContract");if(!sel||!window.CLA_PAY_ENGINE)return;
- sel.innerHTML=window.CLA_PAY_ENGINE.CONTRACTS.map(function(x){return '<option value="'+x.id+'">'+x.label+'</option>'}).join("");
+ var role=document.getElementById("payCrewRole")?.value||"FO",rows=window.CLA_PAY_ENGINE.CONTRACTS;
+ if(role==="PU"||role==="FA")rows=rows.filter(function(x){return x.id==="full"||x.id==="custom"});
+ sel.innerHTML=rows.map(function(x){return '<option value="'+x.id+'">'+x.label+'</option>'}).join("");
 }
 function populatePayTax(){
  var sel=document.getElementById("payTaxModel");if(!sel||!window.CLA_PAY_ENGINE)return;
- sel.innerHTML=window.CLA_PAY_ENGINE.TAX_MODELS.map(function(x){return '<option value="'+x.id+'">'+x.label+'</option>'}).join("");
+ sel.innerHTML='<option value="">Select tax treatment…</option>'+window.CLA_PAY_ENGINE.TAX_MODELS.map(function(x){return '<option value="'+x.id+'">'+x.label+'</option>'}).join("");
 }
 function updatePayGrades(){
  var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),sel=document.getElementById("payGrade");
@@ -791,8 +793,8 @@ function updatePayContract(){
 }
 function updateTaxModel(){
  var id=document.getElementById("payTaxModel").value,x=window.CLA_PAY_ENGINE.TAX_MODELS.find(function(t){return t.id===id});
- var rate=document.getElementById("payTaxRate");if(x&&x.rate!=null)rate.value=x.rate;else if(id==="resident"||id==="custom")rate.value="";
- document.getElementById("taxCallout").innerHTML='<strong>'+(x?.label||"Tax model")+'</strong> · '+(x?.note||"");
+ var rate=document.getElementById("payTaxRate");if(x&&x.rate!=null)rate.value=x.rate;else rate.value="";
+ document.getElementById("taxCallout").innerHTML=id?('<strong>'+(x?.label||"Tax model")+'</strong> · '+(x?.note||"")):'<strong>Select the actual tax treatment.</strong> No tax regime is assumed by default.';
 }
 function syncPayFromProfile(){
  var p=getProfile(),role=roleCodeFromProfile(p.rank||"First Officer");
@@ -827,6 +829,7 @@ async function readPayReportFile(file){
 }
 function runPayEstimate(){
  var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),grade=Number(document.getElementById("payGrade").value);
+ if(!document.getElementById("payTaxModel").value){document.getElementById("payEstimateTitle").textContent="Select tax treatment";document.getElementById("payEstimateSubtitle").textContent="Pay Intelligence does not assume a tax regime for the employee.";document.getElementById("payConfidence").className="result-status review";document.getElementById("payConfidence").textContent="Tax setup";return}
  var cfg={
    role:role,year:year,grade:grade,contractId:document.getElementById("payContract").value,
    servicePct:n("payService"),remunerationPct:n("payRemuneration"),baseOverride:n("payBaseSalary"),
@@ -895,7 +898,7 @@ document.getElementById("saveProfile").addEventListener("click",function(){
 // Pay Intelligence wiring
 populatePayTax();
 syncPayFromProfile();
-document.getElementById("payCrewRole").addEventListener("change",function(){updatePayGrades()});
+document.getElementById("payCrewRole").addEventListener("change",function(){populatePayContracts();if(this.value==="PU"||this.value==="FA")document.getElementById("payContract").value="custom";updatePayGrades();updatePayContract()});
 document.getElementById("payYear").addEventListener("change",updatePayGrades);
 document.getElementById("payGrade").addEventListener("change",updatePayBase);
 document.getElementById("payContract").addEventListener("change",updatePayContract);
