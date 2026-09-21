@@ -893,7 +893,7 @@ function syncPayCycle(){
  validatePaySources();
 }
 function validatePaySources(){
- var expected=targetActivityMonth(),pSt=document.getElementById("payReportStatus"),tSt=document.getElementById("travelStatus");
+ var expected=targetActivityMonth(),target=targetPayslipMonth(),pSt=document.getElementById("payReportStatus"),tSt=document.getElementById("travelStatus"),sSt=document.getElementById("payslipStatus");
  if(payReportParsed){
    if(payReportMatchesTarget()){pSt.className="result-status ok";pSt.textContent="Correct month ✓"}
    else{pSt.className="result-status risk";pSt.textContent="Wrong month";}
@@ -907,6 +907,12 @@ function validatePaySources(){
      document.getElementById("payPerDiem").value="0";
    }
  }else{tSt.className="result-status review";tSt.textContent="Need "+monthLabelFromKey(expected)}
+ if(sSt){
+   if(payslipParsed){
+     if(payslipMatchesTarget()){sSt.className="result-status ok";sSt.textContent="Correct month ✓"}
+     else{sSt.className="result-status risk";sSt.textContent="Wrong month"}
+   }else{sSt.className="result-status review";sSt.textContent="Need "+monthLabelFromKey(target)}
+ }
 }
 function paySummaryCards(p){
  var bucketKeys=["FDT1","FDT2","FDT3","ADT1","ADT2","ADT3"],b=p.buckets||{},ok=p.activityMonth===targetActivityMonth();
