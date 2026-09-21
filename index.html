@@ -812,7 +812,7 @@ function paySummaryCards(p){
   ["Leave","OFF "+(p.offDays||0)+" · VAC "+(p.vacationDays||0)+" · SICK "+(p.sickDays||0)]
  ].map(function(x){return '<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>'}).join("");
 }
-async async function readPayReportFile(file){
+async function readPayReportFile(file){
  var st=document.getElementById("payReportStatus");st.className="result-status review";st.textContent="Reading…";
  try{
    payReportParsed=await window.CLA_PAY_ENGINE.readPayReport(file);
