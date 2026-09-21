@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.42 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.43 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <link rel="icon" type="image/svg+xml" href="icons/ci-icon.svg">
 <style>
@@ -210,13 +210,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.42 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.43 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.42</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.43</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -306,7 +306,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.42</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.43</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -374,7 +374,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.42</span><h2>Estimate the payslip you will actually receive.</h2><p>Choose the payslip month first. Pay Intelligence automatically links the current month's fixed salary with the previous month's activity, PayReport and Travel Expenses.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.43</span><h2>Estimate the payslip you will actually receive.</h2><p>Choose the payslip month first. Pay Intelligence automatically links the current month's fixed salary with the previous month's activity, PayReport and Travel Expenses.</p></div></div>
 
   <div class="ops-card glass pay-cycle-card">
     <div class="pay-cycle-head"><div><div class="eyebrow">01 · PAYSLIP TARGET</div><h3>Which payslip do you want to estimate?</h3><p>For a June payslip, the fixed salary is June while variable activity and travel expenses normally come from May.</p></div>
@@ -449,15 +449,35 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <div class="actions"><button class="primary" id="runPayEstimate">Calculate Pay Intelligence</button></div>
   </div>
 
+  <div class="ops-card glass payreport-card">
+    <div class="payreport-head"><div><div class="eyebrow">07 · ACTUAL PAYSLIP</div><h3>Upload the payslip Eurowings actually paid</h3><p id="payslipRequirement">This closes the loop: Pay Intelligence compares the estimate with the real gross, deductions and net amount paid by Eurowings.</p></div><span class="result-status review" id="payslipStatus">Final check</span></div>
+    <div class="payreport-drop" id="payslipDrop"><input type="file" id="payslipFile" accept=".pdf" hidden><strong>Drop Eurowings payslip PDF here</strong><span>or</span><button class="secondary" type="button" id="choosePayslip">Choose payslip</button><small>PDF is read locally in your browser.</small></div>
+    <div class="pdf-password-box" id="payslipPasswordBox" hidden>
+      <div class="pdf-password-copy"><strong>🔒 Password-protected payslip</strong><span>Enter the PDF password. It is used only in this browser and is never stored.</span></div>
+      <div class="pdf-password-actions">
+        <input id="payslipPassword" type="password" autocomplete="off" spellcheck="false" placeholder="PDF password" aria-label="Payslip PDF password">
+        <button class="primary" type="button" id="unlockPayslip">Unlock & read</button>
+      </div>
+      <small id="payslipPasswordHint">The password will be cleared immediately after the PDF is opened.</small>
+    </div>
+    <div id="payslipSummary" class="payreport-summary" style="display:none"></div>
+  </div>
+
   <div class="ops-card glass pay-result-shell" id="payIntelResult">
     <div class="pay-result-head"><div><div class="eyebrow">PAY INTELLIGENCE</div><h3 id="payEstimateTitle">Ready to calculate</h3><p id="payEstimateSubtitle">Configure the employee and optionally upload a PayReport.</p></div><span class="result-status review" id="payConfidence">Setup</span></div>
     <div class="pay-kpis" id="payKpis"></div>
     <div class="pay-breakdown" id="payBreakdown"></div>
   </div>
 
+  <div class="ops-card glass reconciliation-card" id="payReconciliation">
+    <div class="pay-result-head"><div><div class="eyebrow">08 · PAYROLL RECONCILIATION</div><h3 id="reconciliationTitle">Waiting for actual payslip</h3><p id="reconciliationSubtitle">Upload the real Eurowings payslip to compare forecast versus actual payroll.</p></div><span class="result-status review" id="reconciliationStatus">Pending</span></div>
+    <div class="pay-kpis" id="reconciliationKpis"></div>
+    <div class="pay-breakdown" id="reconciliationTable"></div>
+  </div>
+
   <div class="ops-card glass calibration-card">
     <div class="eyebrow">CALIBRATION MODEL</div><h3>Four linked payroll sources</h3>
-    <div class="calibration-flow four"><span><b>Roster</b><small>Forecast activity</small></span><i>→</i><span><b>PayReport</b><small>Verified FDT / ADT</small></span><i>+</i><span><b>Travel Expenses</b><small>Verified per diem</small></span><i>→</i><span><b>Payslip</b><small>Actual paid & deductions</small></span></div>
+    <div class="calibration-flow four"><span><b>Roster</b><small>Forecast activity</small></span><i>→</i><span><b>PayReport</b><small>Verified FDT / ADT</small></span><i>+</i><span><b>Travel Expenses</b><small>Verified per diem</small></span><i>→</i><span><b>Payslip</b><small>Actual payroll reconciliation</small></span></div>
   </div>
 </section>
 
@@ -492,7 +512,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.42 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.43 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
 </main>
 </div>
 
