@@ -999,6 +999,88 @@ async function readTravelExpensesFile(file,password){
    }
  }
 }
+function payslipSummaryCards(p){
+ var ok=p.payslipMonth===targetPayslipMonth();
+ return [
+  ["Payslip month",monthLabelFromKey(p.payslipMonth)+(ok?" ✓":" ⚠")],
+  ["Pay grade",p.payGrade||"—"],
+  ["Payment obligation",p.paymentObligation!=null?p.paymentObligation+"%":"—"],
+  ["Total payments",p.totalPayments!=null?eur(p.totalPayments):"—"],
+  ["Total deductions",p.totalDeductions!=null?eur(p.totalDeductions):"—"],
+  ["Net amount",p.netAmount!=null?eur(p.netAmount):"—"]
+ ].map(function(x){return '<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>'}).join("");
+}
+function showPayslipPassword(message){
+ var box=document.getElementById("payslipPasswordBox"),hint=document.getElementById("payslipPasswordHint");
+ box.hidden=false;box.classList.toggle("error",!!message);
+ hint.textContent=message||"The password will be cleared immediately after the PDF is opened.";
+ setTimeout(function(){document.getElementById("payslipPassword").focus()},0);
+}
+function hidePayslipPassword(){
+ var box=document.getElementById("payslipPasswordBox"),input=document.getElementById("payslipPassword");
+ input.value="";box.hidden=true;box.classList.remove("error");
+}
+async function readPayslipFile(file,password){
+ var st=document.getElementById("payslipStatus"),summary=document.getElementById("payslipSummary");
+ st.className="result-status review";st.textContent=password?"Unlocking…":"Reading…";
+ payslipPendingFile=file||payslipPendingFile;
+ try{
+   payslipParsed=await window.CLA_PAY_ENGINE.readPayslip(payslipPendingFile,password||"");
+   hidePayslipPassword();
+   if(!payslipParsed.parsed)throw new Error("Payslip fields were not recognised");
+   summary.style.display="grid";summary.innerHTML=payslipSummaryCards(payslipParsed);
+   validatePaySources();
+   if(!payslipMatchesTarget()){
+     summary.innerHTML+='<article class="source-month-warning"><small>Month mismatch</small><b>This payslip belongs to '+monthLabelFromKey(payslipParsed.payslipMonth)+'. Select or upload '+monthLabelFromKey(targetPayslipMonth())+' for reconciliation.</b></article>';
+   }
+   payslipPendingFile=null;
+   if(lastPayEstimate)renderReconciliation(lastPayEstimate);
+ }catch(err){
+   payslipParsed=null;summary.style.display="none";
+   if(isPdfPasswordError(err)){
+     st.className="result-status review";st.textContent="Password required";
+     showPayslipPassword(password?"Incorrect password. Try again.":"This payslip is encrypted. Enter its password to continue.");
+   }else{
+     st.className="result-status risk";st.textContent="PDF error";
+     hidePayslipPassword();payslipPendingFile=null;
+     summary.style.display="grid";
+     summary.innerHTML='<article><small>PDF error</small><b>'+String(err?.name||"Unknown error")+'</b></article><article style="grid-column:span 3"><small>Details</small><b>'+String(err?.message||"The payslip could not be processed")+'</b></article>';
+   }
+ }
+}
+function reconciliationLabel(key){
+ return ({fixed:"Fixed salary",variable:"Variable FDP / ADT",travel:"Travel allowances",gross:"Total payments",tax:"Tax deductions",ss:"Social Security",deductions:"Total deductions",net:"Net amount"})[key]||key;
+}
+function diffTone(v){
+ if(v==null)return"";
+ var a=Math.abs(v);return a<=0.02?"ok":a<=5?"review":"risk";
+}
+function renderReconciliation(estimate){
+ var title=document.getElementById("reconciliationTitle"),sub=document.getElementById("reconciliationSubtitle"),status=document.getElementById("reconciliationStatus"),kpis=document.getElementById("reconciliationKpis"),table=document.getElementById("reconciliationTable");
+ if(!payslipParsed){
+   title.textContent="Waiting for actual payslip";sub.textContent="Upload the real Eurowings payslip for "+monthLabelFromKey(targetPayslipMonth())+" to compare forecast versus actual payroll.";status.className="result-status review";status.textContent="Pending";kpis.innerHTML="";table.innerHTML="";return;
+ }
+ if(!payslipMatchesTarget()){
+   title.textContent="Payslip month does not match";sub.textContent="The uploaded payslip is "+monthLabelFromKey(payslipParsed.payslipMonth)+" but the selected target is "+monthLabelFromKey(targetPayslipMonth())+".";status.className="result-status risk";status.textContent="Wrong month";kpis.innerHTML="";table.innerHTML="";return;
+ }
+ if(!estimate){
+   title.textContent="Actual payslip loaded";sub.textContent="Run Pay Intelligence to compare the model with the real payroll.";status.className="result-status review";status.textContent="Ready";return;
+ }
+ var rec=window.CLA_PAY_ENGINE.reconcileEstimate(estimate,payslipParsed),netRow=rec.rows.find(function(x){return x.key==="net"}),grossRow=rec.rows.find(function(x){return x.key==="gross"}),dedRow=rec.rows.find(function(x){return x.key==="deductions"});
+ title.textContent="Estimated versus Eurowings actual";
+ sub.textContent=monthLabelFromKey(payslipParsed.payslipMonth)+" · "+(payslipParsed.payGrade||"pay grade not detected")+" · actual payroll imported";
+ var netDiff=netRow?.difference;
+ status.className="result-status "+diffTone(netDiff);status.textContent=netDiff==null?"Review":Math.abs(netDiff)<=0.02?"Matched ✓":"Difference "+eur(netDiff);
+ kpis.innerHTML=[
+   ["Estimated net",eur(netRow?.predicted),"Model"],
+   ["Actual net",eur(netRow?.actual),"Eurowings payslip"],
+   ["Net difference",netDiff==null?"—":eur(netDiff),"Actual − estimate"],
+   ["Gross difference",grossRow?.difference==null?"—":eur(grossRow.difference),"Actual − estimate"],
+   ["Deduction difference",dedRow?.difference==null?"—":eur(dedRow.difference),"Actual − estimate"]
+ ].map(function(x,i){return '<div class="pay-kpi '+(i===1||i===2?"highlight":"")+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
+ table.innerHTML='<table><thead><tr><th>Component</th><th>Estimated</th><th>Eurowings actual</th><th>Difference</th></tr></thead><tbody>'+rec.rows.map(function(x){return '<tr class="'+diffTone(x.difference)+'"><td>'+reconciliationLabel(x.key)+'</td><td>'+(x.predicted==null?"—":eur(x.predicted))+'</td><td>'+(x.actual==null?"—":eur(x.actual))+'</td><td>'+(x.difference==null?"—":eur(x.difference))+'</td></tr>'}).join("")+'</tbody></table>';
+}
+
 function runPayEstimate(){
  var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),grade=Number(document.getElementById("payGrade").value),payslipMonth=targetPayslipMonth(),activityMonth=targetActivityMonth();
  if(!payslipMonth){document.getElementById("payEstimateTitle").textContent="Choose payslip month";document.getElementById("payEstimateSubtitle").textContent="Select the payslip you want to estimate first.";return}
