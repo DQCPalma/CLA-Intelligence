@@ -59,24 +59,54 @@ function variableFromBuckets(base,buckets){
  return {rows,total,rates};
 }
 function parsePayReportText(text){
- const s=String(text||"").replace(/\u00a0/g," ").replace(/[ \t]+/g," ");
- const period=s.match(/Period:\s*(\d{2}\.\d{2}\.\d{4})\s*-\s*(\d{2}\.\d{2}\.\d{4})/i);
- const rank=s.match(/Rank:\s*(CPT|FO|PU|FA)/i);
+ const raw=String(text||"").replace(/\u00a0/g," ");
+ const s=raw.replace(/[ \t]+/g," ");
+ const flat=s.replace(/\s+/g," ").trim();
+
+ // The Eurowings PayReport is a wide table. PDF text extraction can separate
+ // the "Period:" label from the actual date range, so detect the range itself.
+ let period=s.match(/Period:\s*(\d{2}\.\d{2}\.\d{4})\s*-\s*(\d{2}\.\d{2}\.\d{4})/i);
+ if(!period)period=flat.match(/\b(\d{2}\.\d{2}\.\d{4})\s*-\s*(\d{2}\.\d{2}\.\d{4})\b/);
+
+ let periodStart=period?.[1]||"",periodEnd=period?.[2]||"";
+ let activityMonth=periodEnd?monthKeyFromDateString(periodEnd):"";
+
+ // Fallback: infer the dominant activity month from dated roster rows.
+ if(!activityMonth){
+   const dates=[...flat.matchAll(/\b(\d{2}\.\d{2}\.20\d{2})\b/g)].map(m=>monthKeyFromDateString(m[1])).filter(Boolean);
+   const counts={};dates.forEach(k=>counts[k]=(counts[k]||0)+1);
+   activityMonth=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0]?.[0]||"";
+ }
+
+ let rank="";
+ const rankA=flat.match(/Rank:\s*(CPT|FO|PU|FA)\b/i);
+ const rankB=flat.match(/\b(CPT|FO|PU|FA)\s+Rank:/i);
+ rank=(rankA?.[1]||rankB?.[1]||"").toUpperCase();
+
  const buckets={};
  const accountMap={"0280":"FDT1","0285":"FDT2","0290":"FDT3","0281":"ADT1","0286":"ADT2","0291":"ADT3"};
  Object.entries(accountMap).forEach(([acc,key])=>{
-   const re=new RegExp(acc+"\\s+(-?\\d{1,3}:\\d{2})h?\\s+(-?\\d{1,3}:\\d{2})h?\\s+(?:FDT|ADD\\s*DT)\\s*[123]","i");
-   const m=s.match(re);if(m)buckets[key]=m[2];
+   // In the Summation table, the first HH:MM is Account Sum and the second is Wage.
+   // Use the second number because this is the payroll-paid quantity.
+   const re=new RegExp("\\b"+acc+"\\s+(-?\\d{1,3}:\\d{2})h?\\s+(-?\\d{1,3}:\\d{2})h?","i");
+   const m=flat.match(re);
+   if(m)buckets[key]=m[2];
  });
- const day=(acc,label)=>{const re=new RegExp(acc+"\\s+([0-9.]+)d\\s+([0-9.]+)d\\s+"+label.replace(" ","\\s*"),"i"),m=s.match(re);return m?Number(m[2]):0};
- const periodStart=period?.[1]||"",periodEnd=period?.[2]||"";
- const activityMonth=periodEnd?monthKeyFromDateString(periodEnd):"";
+
+ function accountDays(acc){
+   const re=new RegExp("\\b"+acc+"\\s+([0-9]+(?:\\.[0-9]+)?)\\s*d","gi");
+   const vals=[];let m;
+   while((m=re.exec(flat)))vals.push(Number(m[1]));
+   return vals.length?Math.max(...vals):0;
+ }
+
  return {
-   periodStart,periodEnd,activityMonth,rank:(rank?.[1]||"").toUpperCase(),
-   buckets,
-   vacationDays:day("0100","Vacation"),
-   offDays:day("0902","Off"),
-   sickDays:day("9002","Sick Leave"),
+   periodStart,periodEnd,activityMonth,rank,buckets,
+   vacationDays:accountDays("0100"),
+   offDays:accountDays("0902"),
+   sickDays:accountDays("9002"),
+   specialLeaveDays:accountDays("0240"),
+   nursingLeaveDays:accountDays("0150"),
    source:"CrewPay-Report Final"
  };
 }
