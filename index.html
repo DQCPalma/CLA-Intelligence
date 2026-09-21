@@ -734,23 +734,125 @@ function runRosterAudit(){
  card.scrollIntoView({behavior:"smooth",block:"start"});
  localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),period:parsedRoster.period,model:profile.model||"",result:result,summary:{off:summary.offDays,duty:summary.dutyDays,sectors:summary.sectors,blocks:summary.dutyBlocks.length}}));
 }
-function runPayAudit(){
- var rank=document.getElementById("payRank").value,travel=n("travelPaid"),waived=n("waivedHotels"),hotel=n("hotelPaid"),active=document.getElementById("activeMonth").checked;
- var min=rank==="Captain"?750:500,html=[];
- if(active&&travel!==null){
-   var diff=Math.max(0,min-travel);
-   html.push('<div class="flag '+(diff>0?"risk":"good")+'"><div></div><div><strong>'+(diff>0?"Potential travel-allowance shortfall":"Travel-allowance minimum met")+'</strong><p>'+(diff>0?("Entered payment €"+travel.toFixed(2)+" is €"+diff.toFixed(2)+" below the €"+min+" active-month minimum for "+rank+"."):("Entered payment €"+travel.toFixed(2)+" meets/exceeds the €"+min+" minimum."))+'</p><em>CLA Art. 11(h)</em></div></div>');
- }else if(!active)html.push('<div class="flag review"><div></div><div><strong>Active-month minimum not applied</strong><p>You marked this month as outside the Article 11(h) active-month guarantee. Check whether proration or an exclusion actually applies.</p><em>CLA Art. 11(h)</em></div></div>');
- if(waived!==null&&waived>0){
-   var expected=waived*35,paid=hotel||0,diff2=Math.max(0,expected-paid);
-   html.push('<div class="flag '+(diff2>0?"review":"good")+'"><div></div><div><strong>'+(diff2>0?"Check hotel-abstention payment":"Hotel-abstention payment matches entered nights")+'</strong><p>For '+waived+' eligible foregone night(s), the CLA amount is €'+expected.toFixed(2)+'. Entered payment: €'+paid.toFixed(2)+'.'+(diff2>0?' Difference: €'+diff2.toFixed(2)+'.':'')+'</p><em>CLA Art. 11(j)</em></div></div>');
+var payReportParsed=null;
+function eur(v){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(Number(v)||0)}
+function roleCodeFromProfile(rank){
+ return rank==="Captain"?"CPT":rank==="Purser"?"PU":rank==="Flight Attendant"?"FA":"FO";
+}
+function contractIdFromLabel(label){
+ var x=(window.CLA_PAY_ENGINE?.CONTRACTS||[]).find(function(c){return c.label===label});
+ if(x)return x.id;
+ if(/wings/i.test(label||""))return"wings95";
+ if(/standard|full/i.test(label||""))return"full";
+ return"custom";
+}
+function populatePayContracts(){
+ var sel=document.getElementById("payContract");if(!sel||!window.CLA_PAY_ENGINE)return;
+ sel.innerHTML=window.CLA_PAY_ENGINE.CONTRACTS.map(function(x){return '<option value="'+x.id+'">'+x.label+'</option>'}).join("");
+}
+function populatePayTax(){
+ var sel=document.getElementById("payTaxModel");if(!sel||!window.CLA_PAY_ENGINE)return;
+ sel.innerHTML=window.CLA_PAY_ENGINE.TAX_MODELS.map(function(x){return '<option value="'+x.id+'">'+x.label+'</option>'}).join("");
+}
+function updatePayGrades(){
+ var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),sel=document.getElementById("payGrade");
+ var table=window.CLA_PAY_ENGINE?.SALARIES?.[year]?.[role]||[];
+ if(table.length){
+   var current=Number(sel.value)||1;sel.innerHTML=table.map(function(_,i){return '<option value="'+(i+1)+'">Grade '+(i+1)+'</option>'}).join("");sel.value=String(Math.min(current,table.length));
+   document.getElementById("payBaseSalary").readOnly=true;
+ }else{
+   sel.innerHTML='<option value="1">Manual salary table</option>';
+   document.getElementById("payBaseSalary").readOnly=false;
  }
- if(!html.length)html.push('<div class="flag review"><div></div><div><strong>Enter payment data</strong><p>Add the travel allowance and/or hotel-abstention figures to run the check.</p></div></div>');
- document.getElementById("payResult").className="flag-list";document.getElementById("payResult").innerHTML=html.join("");
+ updatePayBase();
+}
+function updatePayBase(){
+ var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),grade=Number(document.getElementById("payGrade").value);
+ var base=window.CLA_PAY_ENGINE?.fullSalary(year,role,grade);
+ var input=document.getElementById("payBaseSalary");
+ if(base){input.value=base.toFixed(2);input.readOnly=true}else{input.readOnly=false;if(!input.value)input.placeholder="Enter full-time basic salary"}
+}
+function updatePayContract(){
+ var id=document.getElementById("payContract").value,x=window.CLA_PAY_ENGINE.contract(id),month=Number((document.getElementById("payPayrollMonth").value||"2026-01").slice(5,7))||1;
+ if(x.service!=null)document.getElementById("payService").value=x.service;
+ if(x.remuneration!=null)document.getElementById("payRemuneration").value=x.remuneration;
+ var ms=window.CLA_PAY_ENGINE.monthlyService(id,month,false);if(ms!=null)document.getElementById("payMonthlyService").value=ms;
+ var extra=x.note?(" "+x.note):"";
+ document.getElementById("contractCallout").innerHTML='<strong>'+x.label+'</strong> · Average service obligation '+(x.service==null?"custom":x.service+"%")+' · Level of remuneration '+(x.remuneration==null?"custom":x.remuneration+"%")+'.'+extra;
+}
+function updateTaxModel(){
+ var id=document.getElementById("payTaxModel").value,x=window.CLA_PAY_ENGINE.TAX_MODELS.find(function(t){return t.id===id});
+ var rate=document.getElementById("payTaxRate");if(x&&x.rate!=null)rate.value=x.rate;else if(id==="resident"||id==="custom")rate.value="";
+ document.getElementById("taxCallout").innerHTML='<strong>'+(x?.label||"Tax model")+'</strong> · '+(x?.note||"");
+}
+function syncPayFromProfile(){
+ var p=getProfile(),role=roleCodeFromProfile(p.rank||"First Officer");
+ document.getElementById("payCrewRole").value=role;
+ populatePayContracts();
+ document.getElementById("payContract").value=contractIdFromLabel(p.model||"Full-time");
+ updatePayGrades();updatePayContract();
+ // Default to Beckham only when user has already selected it in Pay Intelligence storage.
+ try{var saved=JSON.parse(localStorage.getItem("cla-pay-settings")||"{}");if(saved.taxModel)document.getElementById("payTaxModel").value=saved.taxModel;if(saved.taxRate!=null)document.getElementById("payTaxRate").value=saved.taxRate;if(saved.grade)document.getElementById("payGrade").value=saved.grade;updatePayBase();updateTaxModel()}catch(e){}
+}
+function paySummaryCards(p){
+ var bucketKeys=["FDT1","FDT2","FDT3","ADT1","ADT2","ADT3"],b=p.buckets||{};
+ return [
+  ["Period",p.periodStart&&p.periodEnd?p.periodStart+" → "+p.periodEnd:"Detected"],
+  ["Rank",p.rank||"—"],
+  ["Paid-time buckets",bucketKeys.filter(function(k){return b[k]}).length+"/6"],
+  ["Leave","OFF "+(p.offDays||0)+" · VAC "+(p.vacationDays||0)+" · SICK "+(p.sickDays||0)]
+ ].map(function(x){return '<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>'}).join("");
+}
+async function readPayReportFile(file){
+ var st=document.getElementById("payReportStatus");st.className="result-status review";st.textContent="Reading…";
+ try{
+   payReportParsed=await window.CLA_PAY_ENGINE.readPayReport(file);
+   st.className="result-status ok";st.textContent="Verified";
+   var box=document.getElementById("payReportSummary");box.style.display="grid";box.innerHTML=paySummaryCards(payReportParsed);
+   if(payReportParsed.rank&&["FO","CPT"].includes(payReportParsed.rank)){document.getElementById("payCrewRole").value=payReportParsed.rank;updatePayGrades()}
+   if(payReportParsed.periodEnd){
+     var p=payReportParsed.periodEnd.split("."),d=new Date(Number(p[2]),Number(p[1]),1);
+     document.getElementById("payPayrollMonth").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+   }
+ }catch(err){payReportParsed=null;st.className="result-status risk";st.textContent="Could not read";document.getElementById("payReportSummary").style.display="none"}
+}
+function runPayEstimate(){
+ var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),grade=Number(document.getElementById("payGrade").value);
+ var cfg={
+   role:role,year:year,grade:grade,contractId:document.getElementById("payContract").value,
+   servicePct:n("payService"),remunerationPct:n("payRemuneration"),baseOverride:n("payBaseSalary"),
+   taxModel:document.getElementById("payTaxModel").value,taxRate:n("payTaxRate"),
+   ssBase:n("paySSBase"),extraTaxable:n("payExtraTaxable")||0,extraNonTaxable:n("payExtraNonTaxable")||0,
+   perDiem:n("payPerDiem")||0,hotel:n("payHotel")||0,buckets:payReportParsed?.buckets||{}
+ };
+ var r=window.CLA_PAY_ENGINE.estimate(cfg),title=document.getElementById("payEstimateTitle"),sub=document.getElementById("payEstimateSubtitle"),conf=document.getElementById("payConfidence");
+ if(!r.available){title.textContent="Salary table needs input";sub.textContent=r.reason;conf.className="result-status review";conf.textContent="Manual input";document.getElementById("payKpis").innerHTML="";document.getElementById("payBreakdown").innerHTML="";return}
+ var hasReport=!!payReportParsed,cabin=role==="PU"||role==="FA";
+ title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":"PayReport verified salary model"):"Roster-era salary estimate setup";
+ sub.textContent=(hasReport?(payReportParsed.periodStart+" → "+payReportParsed.periodEnd+" · activity paid the following month":"No PayReport uploaded"))+" · "+r.contract.label+" · "+r.taxModel.label;
+ conf.className="result-status "+(hasReport&&!cabin?"ok":"review");conf.textContent=hasReport&&!cabin?"High confidence":"Estimate";
+ var items=[
+   ["Full-time basic",eur(r.base),""],
+   ["Fixed salary",eur(r.fixed),r.remunerationPct+"% remuneration"],
+   ["Variable FDP/ADT",eur(r.variable.total),hasReport&&r.variableSupported?"PayReport verified":"Not verified"],
+   ["Gross estimate",eur(r.gross),"Before deductions"],
+   ["Taxable wage base",eur(r.taxable),"Per diem excluded"],
+   ["Estimated tax",eur(r.tax),r.taxRate+"%"],
+   ["Social Security",r.ss===null?"—":eur(r.ss),r.ss===null?"Enter contribution base":"Estimated employee share"],
+   ["Estimated net",r.net===null?"—":eur(r.net),r.net===null?"SS base required":"Provisional"]
+ ];
+ document.getElementById("payKpis").innerHTML=items.map(function(x,i){return '<div class="pay-kpi '+(i===3||i===7?"highlight":"")+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
+ var rows=r.variable.rows||[];
+ var html='';
+ if(rows.length){
+   html='<table><thead><tr><th>Pay bucket</th><th>PayReport</th><th>Payroll hours</th><th>Unit rate</th><th>Amount</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+x.key+'</td><td>'+x.raw+'</td><td>'+x.hours.toFixed(2)+' h</td><td>'+eur(x.rate)+'/h</td><td>'+eur(x.amount)+'</td></tr>'}).join("")+'<tr class="total"><td colspan="4">Variable total</td><td>'+eur(r.variable.total)+'</td></tr></tbody></table>';
+ }else if(cabin)html='<div class="contract-callout"><strong>Cabin salary engine not yet authoritative.</strong> PU/FA are included in the product architecture, but we need the applicable Cabin CLA / salary tables before calculating cabin variable pay.</div>';
+ else html='<div class="contract-callout"><strong>No PayReport yet.</strong> Fixed salary is calculated from the CLA table. Variable FDP/ADT will be verified when a PayReport is uploaded; roster-only variable estimation comes next.</div>';
+ document.getElementById("payBreakdown").innerHTML=html;
+ localStorage.setItem("cla-pay-settings",JSON.stringify({taxModel:cfg.taxModel,taxRate:cfg.taxRate,grade:grade,role:role,contractId:cfg.contractId}));
 }
 
 document.getElementById("runRosterAudit").addEventListener("click",runRosterAudit);
-document.getElementById("runPayAudit").addEventListener("click",runPayAudit);
 var rf=document.getElementById("rosterFile"),rd=document.getElementById("rosterDrop");
 rf.addEventListener("change",function(){if(rf.files&&rf.files[0])readRosterFile(rf.files[0])});
 ["dragenter","dragover"].forEach(function(ev){rd.addEventListener(ev,function(e){e.preventDefault();rd.classList.add("drag")})});["dragleave","drop"].forEach(function(ev){rd.addEventListener(ev,function(e){e.preventDefault();rd.classList.remove("drag")})});rd.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readRosterFile(file)});
