@@ -323,7 +323,9 @@ function parsePayslipText(text){
 
  const gradeRow=findRow(/Pay\s*grade/i),gradeMatch=gradeRow.match(/([A-Z]\s*-\s*\d{1,2})/i);
  const payGrade=(gradeMatch?.[1]||"").replace(/\s+/g,"");
- const paymentObligation=lastAmount(/Payment\s+obligation/i);
+ const paymentRow=findRow(/Payment\s+obligation/i);
+ const paymentMatch=paymentRow.match(/Payment\s+obligation\s+([0-9]+(?:[.,][0-9]+)?)/i);
+ const paymentObligation=paymentMatch?num(paymentMatch[1]):lastAmount(/Payment\s+obligation/i);
 
  const claSalary=lastAmount(/^CLA\s+Salary\b/i);
  const fdt1=lastAmount(/^Flight\s+Duty\s+time\s*<\s*70\b/i);
@@ -391,15 +393,23 @@ function parsePayslipText(text){
 
  const taxRow=findRow(/Employment\s+tax\s+deduction/i),taxNums=nums(taxRow);
  const taxRate=taxNums.length>=2?taxNums[taxNums.length-2]:null;
- const extraPaymentProrata=lastAmount(/Extra\s+payment\s+prorata\s+amount/i);
- const flightMonetaryBenefits=lastAmount(/Flight\s+monetary\s+benefits/i);
+
+ let extraPaymentProrata=lastAmount(/Extra\s+payment\s+prorata\s+amount/i);
+ if(extraPaymentProrata==null)extraPaymentProrata=amountAfterRow(/Extra\s+payment\s+prorata\s+amount/i,"last");
+ let flightMonetaryBenefits=lastAmount(/Flight\s+monetary\s+benefits/i);
+ if(flightMonetaryBenefits==null)flightMonetaryBenefits=amountAfterRow(/Flight\s+monetary\s+benefits/i,"last");
+ let monthlyPaymentAmount=lastAmount(/Monthly\s+payment\s+amount/i);
+ if(monthlyPaymentAmount==null)monthlyPaymentAmount=amountAfterRow(/Monthly\s+payment\s+amount/i,"last");
+ let taxCashBase=null;
+ const taxBaseMatch=taxRow.match(/Employment\s+tax\s+deduction\s+([0-9][0-9.,]+)/i);
+ if(taxBaseMatch)taxCashBase=num(taxBaseMatch[1]);
 
  return {
    payslipMonth,payGrade,paymentObligation,claSalary,
    variable:{FDT1:fdt1,ADT1:adt1,FDT2:fdt2,ADT2:adt2,FDT3:fdt3,ADT3:adt3,total:variableTotal},
    travelRows,travelTotal,totalPayments,totalDeductions,netAmount,
    deductions:{ssNonIndustrial,ssUnemployment,ssTraining,solidarity,ssTotal,taxMain,taxReturn,taxTotal},
-   ssContributionBase,taxRate,extraPaymentProrata,flightMonetaryBenefits,
+   ssContributionBase,taxRate,taxCashBase,extraPaymentProrata,flightMonetaryBenefits,monthlyPaymentAmount,
    parsed:!!(payslipMonth||netAmount||totalPayments),
    source:"Eurowings Payslip"
  };
