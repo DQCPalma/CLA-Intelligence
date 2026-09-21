@@ -84,8 +84,8 @@ async function readPayReport(file){
  return {...parsePayReportText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
 }
 function estimate(cfg){
- const role=cfg.role,year=Number(cfg.year),grade=Number(cfg.grade),base=fullSalary(year,role,grade);
- if(!base)return {available:false,reason:"Salary table is not loaded for this crew role/year."};
+ const role=cfg.role,year=Number(cfg.year),grade=Number(cfg.grade),base=Number(cfg.baseOverride)||fullSalary(year,role,grade);
+ if(!base)return {available:false,reason:"Salary table is not loaded for this crew role/year. Enter the full-time monthly basic salary manually."};
  const ct=contract(cfg.contractId),rem=Number(cfg.remunerationPct??ct.remuneration??100);
  const fixed=money(base*rem/100);
  const variable=variableFromBuckets(base,cfg.buckets||{});
