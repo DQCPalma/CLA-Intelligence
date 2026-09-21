@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.35 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.36 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <link rel="icon" type="image/svg+xml" href="icons/ci-icon.svg">
 <style>
@@ -185,11 +185,12 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 <script src="core/cla-roster-rules.js"></script>
 <script src="core/roster-history.js"></script>
 <script src="core/roster-view.js"></script>
+<script src="core/pay-engine.js"></script>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
-  <div class="brand"><div class="logo"><img src="icons/ci-icon.svg" alt="" aria-hidden="true"></div><div class="brand-copy"><strong>CLA Intelligence</strong><small>Eurowings Spain · Cockpit</small></div></div>
+  <div class="brand"><div class="logo"><img src="icons/ci-icon.svg" alt="" aria-hidden="true"></div><div class="brand-copy"><strong>CLA Intelligence</strong><small>Eurowings Spain · Crew Intelligence</small></div></div>
   <nav class="nav" id="nav">
     <button class="active" data-view="home"><span class="ic">⌂</span>Overview</button>
     <button data-view="ask"><span class="ic">✦</span>Ask the CLA</button>
@@ -201,13 +202,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.35 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.36 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.35</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.36</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -297,7 +298,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.35</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.36</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -365,32 +366,63 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · BETA</span><h2>Check high-value CLA pay rules</h2><p>V1.35 starts with rules we can verify exactly from the CLA: guaranteed travel allowance, hotel abstention and duty-time rate structure.</p></div></div>
-  <div class="ops-grid">
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.36</span><h2>Estimate. Verify. Reconcile.</h2><p>Configure the crew member once, upload the PayReport when available, and build the month from CLA salary tables, contract model and tax treatment.</p></div></div>
+
+  <div class="pay-intel-grid">
     <div class="ops-card glass">
-      <div class="eyebrow">TRAVEL ALLOWANCE</div><h3>Active-month minimum check</h3><p>The CLA guarantees a minimum monthly travel allowance in an active month: €500 for FO and €750 for Captain, subject to the Article 11 conditions.</p>
-      <div class="pay-grid">
-        <label class="field"><span>Rank</span><select id="payRank"><option>First Officer</option><option>Captain</option></select></label>
-        <label class="field"><span>Travel allowance actually paid (€)</span><input id="travelPaid" type="number" step="0.01" min="0" placeholder="e.g. 421"></label>
-        <label class="field"><span>Hotel nights voluntarily waived</span><input id="waivedHotels" type="number" min="0" placeholder="0"></label>
-        <label class="field"><span>Hotel abstention payment received (€)</span><input id="hotelPaid" type="number" step="0.01" min="0" placeholder="0"></label>
+      <div class="eyebrow">01 · CREW & CONTRACT</div><h3>Employment profile</h3><p class="pay-lead">Cockpit contract models are mapped directly from the Spain CLA. Cabin roles are already supported in the workflow; their salary engine becomes authoritative once the Cabin CLA dataset is loaded.</p>
+      <div class="pay-config-grid">
+        <label class="field"><span>Crew role</span><select id="payCrewRole"><option value="FO">First Officer (FO)</option><option value="CPT">Captain (CPT)</option><option value="PU">Purser (PU)</option><option value="FA">Flight Attendant (FA)</option></select></label>
+        <label class="field"><span>Salary table year</span><select id="payYear"><option>2025</option><option selected>2026</option><option>2027</option></select></label>
+        <label class="field"><span>Pay grade</span><select id="payGrade"></select></label>
+        <label class="field"><span>Employment model</span><select id="payContract"></select></label>
+        <label class="field"><span>Service obligation</span><div class="suffix-field"><input id="payService" type="number" step="1" min="0" max="100"><b>%</b></div></label>
+        <label class="field"><span>Level of remuneration</span><div class="suffix-field"><input id="payRemuneration" type="number" step="1" min="0" max="140"><b>%</b></div></label>
+        <label class="field"><span>Full-time monthly basic salary</span><div class="suffix-field"><input id="payBaseSalary" type="number" step="0.01" min="0"><b>€</b></div></label>
+        <label class="field"><span>Active-month service obligation</span><div class="suffix-field"><input id="payMonthlyService" type="number" step="1" min="0" max="100"><b>%</b></div></label>
       </div>
-      <label class="switchline"><input type="checkbox" id="activeMonth" checked> This qualifies as an active month under Art. 11(h)</label>
-      <div class="actions"><button class="primary" id="runPayAudit">Check payments</button></div>
-      <div class="beta-note">Exact basic-salary and variable FDP/ADT auditing will be added after the complete salary tables and your salary step are structured into the engine.</div>
+      <div class="contract-callout" id="contractCallout"></div>
     </div>
+
     <div class="ops-card glass">
-      <div class="eyebrow">RATE STRUCTURE</div><h3>FDP / ADT remuneration map</h3>
-      <div class="coming">
-        <span><strong>FDP</strong> · Level 1 up to 70h → 0.2% of monthly basic salary per hour</span>
-        <span><strong>FDP</strong> · 70–110h → 0.4% · over 110h → 0.6%</span>
-        <span><strong>ADT</strong> · Level 1 up to 70h → 0.1% · 70–110h → 0.2% · over 110h → 0.3%</span>
-        <span><strong>Hotel abstention</strong> · €35 per foregone eligible night/day stop with required notice</span>
+      <div class="eyebrow">02 · TAX</div><h3>Tax treatment</h3><p class="pay-lead">The tax model is independent from the employment model. Select the treatment that actually applies to the employee.</p>
+      <div class="pay-config-grid two">
+        <label class="field"><span>Tax model</span><select id="payTaxModel"></select></label>
+        <label class="field"><span>Withholding rate</span><div class="suffix-field"><input id="payTaxRate" type="number" step="0.01" min="0" max="60"><b>%</b></div></label>
+        <label class="field"><span>Social Security contribution base</span><div class="suffix-field"><input id="paySSBase" type="number" step="0.01" min="0" placeholder="optional"><b>€</b></div></label>
+        <label class="field"><span>Taxable extra payment</span><div class="suffix-field"><input id="payExtraTaxable" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       </div>
-      <button class="secondary" data-source="CLA Art. 24.2–24.8">Open salary source</button>
+      <div class="contract-callout" id="taxCallout"></div>
     </div>
   </div>
-  <div class="ops-card glass" style="margin-top:16px"><div class="eyebrow">RESULT</div><div id="payResult" class="empty-mini">Enter the amounts above to run the pay check.</div></div>
+
+  <div class="ops-card glass payreport-card">
+    <div class="payreport-head"><div><div class="eyebrow">03 · PAYREPORT</div><h3>Upload the Eurowings PayReport</h3><p>The PayReport is the payroll truth for FDT/ADT bucket hours for the activity month. Variable compensation is then paid retrospectively with the following month's salary.</p></div><span class="result-status review" id="payReportStatus">Optional</span></div>
+    <div class="payreport-drop" id="payReportDrop"><input type="file" id="payReportFile" accept=".pdf" hidden><strong>Drop PayReport PDF here</strong><span>or</span><button class="secondary" type="button" id="choosePayReport">Choose PayReport</button><small>PDF is read locally in your browser.</small></div>
+    <div id="payReportSummary" class="payreport-summary" style="display:none"></div>
+  </div>
+
+  <div class="ops-card glass">
+    <div class="eyebrow">04 · MONTHLY EXTRAS</div><h3>Allowances not contained in the PayReport summary</h3>
+    <div class="pay-config-grid">
+      <label class="field"><span>Per diem / travel allowances</span><div class="suffix-field"><input id="payPerDiem" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
+      <label class="field"><span>Hotel abstention</span><div class="suffix-field"><input id="payHotel" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
+      <label class="field"><span>Other non-taxable payment</span><div class="suffix-field"><input id="payExtraNonTaxable" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
+      <label class="field"><span>Payroll month</span><input id="payPayrollMonth" type="month" value="2026-09"></label>
+    </div>
+    <div class="actions"><button class="primary" id="runPayEstimate">Calculate Pay Intelligence</button></div>
+  </div>
+
+  <div class="ops-card glass pay-result-shell" id="payIntelResult">
+    <div class="pay-result-head"><div><div class="eyebrow">PAY INTELLIGENCE</div><h3 id="payEstimateTitle">Ready to calculate</h3><p id="payEstimateSubtitle">Configure the employee and optionally upload a PayReport.</p></div><span class="result-status review" id="payConfidence">Setup</span></div>
+    <div class="pay-kpis" id="payKpis"></div>
+    <div class="pay-breakdown" id="payBreakdown"></div>
+  </div>
+
+  <div class="ops-card glass calibration-card">
+    <div class="eyebrow">CALIBRATION MODEL</div><h3>Three layers of truth</h3>
+    <div class="calibration-flow"><span><b>Roster</b><small>Forecast activity</small></span><i>→</i><span><b>PayReport</b><small>Verified payroll hours</small></span><i>→</i><span><b>Payslip</b><small>Actual paid & deductions</small></span></div>
+  </div>
 </section>
 
 <section class="view" id="view-codes">
@@ -410,10 +442,10 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 <section class="view" id="view-profile">
   <div class="profile-grid">
     <div class="profile-card glass">
-      <span class="chip">PERSONALIZATION</span><h2>Pilot profile</h2><p>Stored locally in your browser. Future versions will use it to filter the CLA automatically.</p>
-      <label>Rank<select id="rank"><option>First Officer</option><option>Captain</option></select></label>
+      <span class="chip">PERSONALIZATION</span><h2>Crew profile</h2><p>Stored locally in your browser and reused across Roster and Pay Intelligence.</p>
+      <label>Crew role<select id="rank"><option>First Officer</option><option>Captain</option><option>Purser</option><option>Flight Attendant</option></select></label>
       <label>Home base<select id="base"><option>PMI — Palma de Mallorca</option><option>Other Spain base</option></select></label>
-      <label>Employment model<select id="model"><option>Standard / Full-time</option><option>Wings Pattern 95%</option><option>Other Part-Time</option></select></label>
+      <label>Employment model<select id="model"><option>Full-time</option><option>Flat 50%</option><option>Flat 60%</option><option>Flat 70%</option><option>Flat 75%</option><option>Flat 80%</option><option>Flat 90%</option><option>One OFF</option><option>Two OFF</option><option>Three OFF</option><option>The Bridge 72%</option><option>The Bridge 65%</option><option>The Bridge 84%</option><option>Block of 10</option><option>Double Block of 5</option><option>Double 5 + One OFF</option><option>Arenal</option><option>Wings Pattern 95%</option><option>Custom / legacy agreement</option></select></label>
       <label>Medical expiry<input id="medical" type="date"></label>
       <div class="actions"><button class="primary" id="saveProfile">Save profile</button></div>
     </div>
@@ -424,7 +456,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.35 PREVIEW · Eurowings Europe Ltd. Spain Cockpit · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.36 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
 </main>
 </div>
 
