@@ -812,7 +812,7 @@ function paySummaryCards(p){
   ["Leave","OFF "+(p.offDays||0)+" · VAC "+(p.vacationDays||0)+" · SICK "+(p.sickDays||0)]
  ].map(function(x){return '<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>'}).join("");
 }
-async function readPayReportFile(file){
+async async function readPayReportFile(file){
  var st=document.getElementById("payReportStatus");st.className="result-status review";st.textContent="Reading…";
  try{
    payReportParsed=await window.CLA_PAY_ENGINE.readPayReport(file);
@@ -838,7 +838,7 @@ function runPayEstimate(){
  if(!r.available){title.textContent="Salary table needs input";sub.textContent=r.reason;conf.className="result-status review";conf.textContent="Manual input";document.getElementById("payKpis").innerHTML="";document.getElementById("payBreakdown").innerHTML="";return}
  var hasReport=!!payReportParsed,cabin=role==="PU"||role==="FA";
  title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":"PayReport verified salary model"):"Roster-era salary estimate setup";
- sub.textContent=(hasReport?(payReportParsed.periodStart+" → "+payReportParsed.periodEnd+" · activity paid the following month":"No PayReport uploaded"))+" · "+r.contract.label+" · "+r.taxModel.label;
+ sub.textContent=(hasReport?(payReportParsed.periodStart+" → "+payReportParsed.periodEnd+" · activity paid the following month"):"No PayReport uploaded")+" · "+r.contract.label+" · "+r.taxModel.label;
  conf.className="result-status "+(hasReport&&!cabin?"ok":"review");conf.textContent=hasReport&&!cabin?"High confidence":"Estimate";
  var items=[
    ["Full-time basic",eur(r.base),""],
