@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.39 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.40 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <link rel="icon" type="image/svg+xml" href="icons/ci-icon.svg">
 <style>
@@ -209,13 +209,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.39 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.40 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.39</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.40</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -305,7 +305,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.39</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.40</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -373,7 +373,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.39</span><h2>Estimate. Verify. Reconcile.</h2><p>Configure the crew member once, upload the PayReport when available, and build the month from CLA salary tables, contract model and tax treatment.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.40</span><h2>Estimate. Verify. Reconcile.</h2><p>Configure the crew member once, upload the PayReport when available, and build the month from CLA salary tables, contract model and tax treatment.</p></div></div>
 
   <div class="pay-intel-grid">
     <div class="ops-card glass">
@@ -392,14 +392,15 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
 
     <div class="ops-card glass">
-      <div class="eyebrow">02 · TAX</div><h3>Tax treatment</h3><p class="pay-lead">The tax model is independent from the employment model. Select the treatment that actually applies to the employee.</p>
+      <div class="eyebrow">02 · TAX</div><h3>Tax treatment</h3><p class="pay-lead">The tax model is independent from the employment model. Select the treatment that actually applies to the employee. Social Security is calculated automatically under the selected salary year unless an actual payslip basis is supplied.</p>
       <div class="pay-config-grid two">
         <label class="field"><span>Tax model</span><select id="payTaxModel"></select></label>
         <label class="field"><span>Withholding rate</span><div class="suffix-field"><input id="payTaxRate" type="number" step="0.01" min="0" max="60"><b>%</b></div></label>
-        <label class="field"><span>Social Security contribution base</span><div class="suffix-field"><input id="paySSBase" type="number" step="0.01" min="0" placeholder="optional"><b>€</b></div></label>
+        <label class="field"><span>SS contribution base override</span><div class="suffix-field"><input id="paySSBase" type="number" step="0.01" min="0" placeholder="Auto"><b>€</b></div></label>
         <label class="field"><span>Taxable extra payment</span><div class="suffix-field"><input id="payExtraTaxable" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       </div>
       <div class="contract-callout" id="taxCallout"></div>
+      <div class="contract-callout"><strong>Social Security is automatic.</strong> Pay Intelligence estimates the employee contribution from the contributable salary and the statutory annual cap. The override field is only for reconciliation with an actual payslip.</div>
     </div>
   </div>
 
@@ -429,7 +430,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
       <label class="field"><span>Travel allowances / per diem</span><div class="suffix-field"><input id="payPerDiem" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       <label class="field"><span>Hotel abstention</span><div class="suffix-field"><input id="payHotel" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
       <label class="field"><span>Other non-taxable payment</span><div class="suffix-field"><input id="payExtraNonTaxable" type="number" step="0.01" min="0" value="0"><b>€</b></div></label>
-      <label class="field"><span>Payroll month</span><input id="payPayrollMonth" type="month" value="2026-09"></label>
+      <label class="field"><span>Activity month</span><input id="payPayrollMonth" type="month" value="2026-09"></label>
     </div>
     <div class="actions"><button class="primary" id="runPayEstimate">Calculate Pay Intelligence</button></div>
   </div>
@@ -477,7 +478,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.39 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.40 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
 </main>
 </div>
 
@@ -838,15 +839,21 @@ async function readPayReportFile(file){
    var box=document.getElementById("payReportSummary");box.style.display="grid";box.innerHTML=paySummaryCards(payReportParsed);
    if(payReportParsed.rank&&["FO","CPT"].includes(payReportParsed.rank)){document.getElementById("payCrewRole").value=payReportParsed.rank;updatePayGrades()}
    if(payReportParsed.periodEnd){
-     var p=payReportParsed.periodEnd.split("."),d=new Date(Number(p[2]),Number(p[1]),1);
-     document.getElementById("payPayrollMonth").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+     var p=payReportParsed.periodEnd.split(".");
+     document.getElementById("payPayrollMonth").value=p[2]+"-"+p[1];
    }
  }catch(err){payReportParsed=null;st.className="result-status risk";st.textContent="Could not read";document.getElementById("payReportSummary").style.display="none"}
+}
+function monthLabelFromKey(v){
+ if(!/^\d{4}-\d{2}$/.test(v||""))return v||"—";
+ var p=v.split("-"),d=new Date(Date.UTC(Number(p[0]),Number(p[1])-1,1));
+ return new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(d);
 }
 function travelSummaryCards(p){
  var cats=(p.categories||[]).map(function(x){return x.code+" · "+x.label+" "+eur(x.amount)}).join("<br>");
  return [
-  ["Payroll month",p.payrollMonth||"Detected"],
+  ["Activity month",monthLabelFromKey(p.activityMonth)],
+  ["Paid in payroll",monthLabelFromKey(p.payrollTransferMonth)],
   ["Trips",p.tripCount||"—"],
   ["Travel total",eur(p.total)],
   ["Categories",cats||"Summary detected"]
@@ -879,7 +886,7 @@ async function readTravelExpensesFile(file,password){
      st.className="result-status ok";st.textContent="Verified";
      summaryBox.style.display="grid";summaryBox.innerHTML=travelSummaryCards(travelExpensesParsed);
      document.getElementById("payPerDiem").value=travelExpensesParsed.total.toFixed(2);
-     if(travelExpensesParsed.payrollMonth)document.getElementById("payPayrollMonth").value=travelExpensesParsed.payrollMonth;
+     if(travelExpensesParsed.activityMonth)document.getElementById("payPayrollMonth").value=travelExpensesParsed.activityMonth;
      travelPendingFile=null;
    }else{
      st.className="result-status review";st.textContent="Unlocked · review";
@@ -908,14 +915,14 @@ function runPayEstimate(){
    role:role,year:year,grade:grade,contractId:document.getElementById("payContract").value,
    servicePct:n("payService"),remunerationPct:n("payRemuneration"),baseOverride:n("payBaseSalary"),
    taxModel:document.getElementById("payTaxModel").value,taxRate:n("payTaxRate"),
-   ssBase:n("paySSBase"),extraTaxable:n("payExtraTaxable")||0,extraNonTaxable:n("payExtraNonTaxable")||0,
+   ssBase:n("paySSBase"),ssProrata:0,extraTaxable:n("payExtraTaxable")||0,extraNonTaxable:n("payExtraNonTaxable")||0,
    perDiem:n("payPerDiem")||0,hotel:n("payHotel")||0,buckets:payReportParsed?.buckets||{}
  };
  var r=window.CLA_PAY_ENGINE.estimate(cfg),title=document.getElementById("payEstimateTitle"),sub=document.getElementById("payEstimateSubtitle"),conf=document.getElementById("payConfidence");
  if(!r.available){title.textContent="Salary table needs input";sub.textContent=r.reason;conf.className="result-status review";conf.textContent="Manual input";document.getElementById("payKpis").innerHTML="";document.getElementById("payBreakdown").innerHTML="";return}
  var hasReport=!!payReportParsed,hasTravel=!!travelExpensesParsed,cabin=role==="PU"||role==="FA";
  title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":(hasTravel?"Payroll inputs verified":"PayReport verified salary model")):(hasTravel?"Travel expenses verified":"Roster-era salary estimate setup");
- sub.textContent=(hasReport?(payReportParsed.periodStart+" → "+payReportParsed.periodEnd+" · PayReport verified"):"No PayReport uploaded")+" · "+(hasTravel?("Travel Expenses "+eur(travelExpensesParsed.total)+" verified"):"travel allowances manual")+" · "+r.contract.label+" · "+r.taxModel.label;
+ var activityMonth=document.getElementById("payPayrollMonth").value,payoutMonth=window.CLA_PAY_ENGINE.nextMonthKey(activityMonth);\n sub.textContent=(activityMonth?monthLabelFromKey(activityMonth)+" activity"+(payoutMonth?" → paid in "+monthLabelFromKey(payoutMonth):""):"Activity month not set")+" · "+(hasReport?"PayReport verified":"No PayReport uploaded")+" · "+(hasTravel?("Travel Expenses "+eur(travelExpensesParsed.total)+" verified"):"travel allowances manual")+" · "+r.contract.label+" · "+r.taxModel.label;
  conf.className="result-status "+(hasReport&&hasTravel&&!cabin?"ok":"review");conf.textContent=hasReport&&hasTravel&&!cabin?"Verified inputs":hasReport&&!cabin?"PayReport verified":hasTravel?"Travel verified":"Estimate";
  var items=[
    ["Full-time basic",eur(r.base),""],
@@ -925,8 +932,8 @@ function runPayEstimate(){
    ["Gross estimate",eur(r.gross),"Before deductions"],
    ["Taxable wage base",eur(r.taxable),"Per diem excluded"],
    ["Estimated tax",eur(r.tax),r.taxRate+"%"],
-   ["Social Security",r.ss===null?"—":eur(r.ss),r.ss===null?"Enter contribution base":"Estimated employee share"],
-   ["Estimated net",r.net===null?"—":eur(r.net),r.net===null?"SS base required":"Provisional"]
+   ["Social Security",eur(r.ss),(r.ssAuto?"Auto basis ":"Override basis ")+eur(r.ssBase)+(r.solidarity?" · solidarity "+eur(r.solidarity):"")],
+   ["Estimated net",eur(r.net),"Provisional after tax & SS"]
  ];
  document.getElementById("payKpis").innerHTML=items.map(function(x,i){return '<div class="pay-kpi '+(i===4||i===8?"highlight":"")+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
  var rows=r.variable.rows||[];
