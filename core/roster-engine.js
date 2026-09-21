@@ -76,21 +76,29 @@ function parseText(text,period){
   Object.values(grouped).forEach(rows=>rows.forEach((r,i)=>{const pf=rows.length===1||(rows.length===2&&i===0)||(rows.length>=3&&i<2);r.role=pf?"PF":"PM"}));
   return unique;
 }
-async function pdfText(file,password=""){
+async function pdfText(file,password="",options={}){
   if(typeof pdfjsLib==="undefined")throw new Error("PDF engine unavailable");
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   const params={data:new Uint8Array(await file.arrayBuffer())};
   if(password)params.password=password;
   const pdf=await pdfjsLib.getDocument(params).promise,out=[],pages=[];
+  const layout=options&&options.layout==="rows"?"rows":"columns";
   for(let p=1;p<=pdf.numPages;p++){
     const page=await pdf.getPage(p),content=await page.getTextContent(),viewport=page.getViewport({scale:1}),matrix=viewport.transform;
     const items=content.items.filter(i=>i.str?.trim()).map(i=>{const x=i.transform[4],y=i.transform[5];return{x:matrix[0]*x+matrix[2]*y+matrix[4],y:matrix[1]*x+matrix[3]*y+matrix[5],s:i.str.trim()}});
     const pageLines=[];
-    for(let col=0;col<3;col++){
-      const part=items.filter(i=>i.x>=viewport.width*col/3&&i.x<viewport.width*(col+1)/3).sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);
+    if(layout==="rows"){
+      const part=items.sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);
       let y=null,line=[];
       for(const item of part){if(y!==null&&Math.abs(item.y-y)>2){pageLines.push(line.join(" "));line=[]}line.push(item.s);y=item.y}
       if(line.length)pageLines.push(line.join(" "));
+    }else{
+      for(let col=0;col<3;col++){
+        const part=items.filter(i=>i.x>=viewport.width*col/3&&i.x<viewport.width*(col+1)/3).sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);
+        let y=null,line=[];
+        for(const item of part){if(y!==null&&Math.abs(item.y-y)>2){pageLines.push(line.join(" "));line=[]}line.push(item.s);y=item.y}
+        if(line.length)pageLines.push(line.join(" "));
+      }
     }
     pages.push(pageLines.join("\n"));out.push(...pageLines);
   }
