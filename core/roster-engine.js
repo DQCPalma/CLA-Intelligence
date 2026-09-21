@@ -39,22 +39,14 @@ function activityRecord(date,code,off="",on="",type=""){
 function classifyActivity(code){return codeInfo(code)?.type||"duty"}
 function parseText(text,period){
   const lines=String(text).replace(/\u00a0/g," ").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
-  const records=[];let day="",duty=null;
+  const records=[];let day="";
   const add=r=>records.push({...r,airline:r.airline||provider.airline,source:"NetLine roster"});
-  const finishDuty=()=>{if(!duty)return;if(duty.checkIn||duty.checkOut){add({date:duty.date,flight:"DUTY",dep:duty.start||"",arr:duty.end||"",off:duty.checkIn||"",on:duty.checkOut||"",blockMin:0,simMin:0,durationMin:minutes(duty.checkIn,duty.checkOut),role:"PM",type:"duty",rosterCode:"DUTY",codeName:"Duty period",codeDescription:[duty.bt&&("BT "+duty.bt),duty.fdp&&("FDP "+duty.fdp)].filter(Boolean).join(" · ")})}duty=null};
   for(const line of lines){
     const explicit=line.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\b/);
-    if(explicit){const next=`${explicit[3]}-${pad(explicit[2])}-${pad(explicit[1])}`;if(day&&next!==day)finishDuty();day=next}
+    if(explicit){day=`${explicit[3]}-${pad(explicit[2])}-${pad(explicit[1])}`}
     const named=line.match(/^\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*(\d{1,2})\b/i);
-    if(named){const next=iso(named[1],period);if(day&&next!==day)finishDuty();day=next}
+    if(named){day=iso(named[1],period)}
     if(!day)continue;
-
-    const ci=line.match(/\bC\/I\s+([A-Z]{3,4})\s+(\d{4}|\d{2}:\d{2})\b/i);
-    if(ci){finishDuty();duty={date:day,start:IATA[ci[1]]||ci[1],checkIn:clock(ci[2]),checkOut:"",end:"",bt:"",fdp:""}}
-    const co=line.match(/\bC\/O\s+(\d{4}|\d{2}:\d{2})\s+([A-Z]{3,4})\b/i);
-    if(co){duty=duty||{date:day,start:"",checkIn:"",bt:"",fdp:""};duty.checkOut=clock(co[1]);duty.end=IATA[co[2]]||co[2]}
-    const bt=line.match(/\[BT\s+(\d{1,2}:\d{2})\]/i);if(bt&&duty)duty.bt=bt[1];
-    const fdp=line.match(/\[FDP\s+(\d{1,2}:\d{2})\]/i);if(fdp&&duty)duty.fdp=fdp[1];
 
     const flights=[...line.matchAll(/(?:^|\s)(?:DH\/)?EW\s*(\d{3,4})\s+([A-Z]{3,4})\s+(\d{4}|\d{2}:\d{2})\s+(\d{4}|\d{2}:\d{2})\s+([A-Z]{3,4})(?:\s+([A-Z]{2}))?/g)];
     for(const m of flights){
@@ -79,7 +71,6 @@ function parseText(text,period){
       }
     }
   }
-  finishDuty();
   const unique=[...new Map(records.map(r=>[[r.date,r.flight,r.dep,r.arr,r.off,r.on,r.type,r.rosterCode].join("|"),r])).values()];
   const grouped={};unique.filter(r=>r.type==="flight").forEach(r=>(grouped[r.date]??=[]).push(r));
   Object.values(grouped).forEach(rows=>rows.forEach((r,i)=>{const pf=rows.length===1||(rows.length===2&&i===0)||(rows.length>=3&&i<2);r.role=pf?"PF":"PM"}));
