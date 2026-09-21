@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>CLA Intelligence V1.43 — Eurowings Spain Cockpit</title>
+<title>CLA Intelligence V1.44 — Eurowings Spain Cockpit</title>
 <meta name="description" content="Operational contract intelligence for Eurowings Europe cockpit crews in Spain.">
 <link rel="icon" type="image/svg+xml" href="icons/ci-icon.svg">
 <style>
@@ -210,13 +210,13 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     <button data-view="codes"><span class="ic">⌘</span>Roster codes</button>
     <button data-view="saved"><span class="ic">★</span>Saved & recent</button><button data-view="profile"><span class="ic">◉</span>Pilot profile</button>
   </nav>
-  <div class="side-bottom"><div class="live">V1.43 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
+  <div class="side-bottom"><div class="live">V1.44 PREVIEW · CLA 2025–2027</div><p>Primary source: Eurowings Europe Ltd. Spain Cockpit CLA. Spanish law is shown separately where applicable.</p></div>
 </aside>
 
 <main class="main">
 <header class="topbar">
   <div><div class="eyebrow">OPERATIONAL CONTRACT INTELLIGENCE</div><h1 id="title">Your CLA, operationalized.</h1></div>
-  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.43</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
+  <div class="top-actions"><span class="preview-ribbon">PREVIEW V1.44</span><div class="profile-badge" id="profileBadge"><strong>FO</strong><span>PMI · Standard</span></div><button class="icon-btn" id="quickSearch">⌘K Search</button><div class="avatar" id="avatar">FO</div></div>
 </header>
 
 <section class="view active" id="view-home">
@@ -306,7 +306,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-roster-intelligence">
-  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.43</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
+  <div class="section-head"><div><span class="chip">ROSTER INTELLIGENCE · V1.44</span><h2>One roster. Full operational interpretation.</h2><p>The same NetLine parser used by Flight Intelligence reconstructs the month, identifies official roster codes and checks the result against the CLA. Roster clock times are read as UTC and converted to the applicable local time whenever the CLA uses local-time thresholds.</p></div></div>
   <div class="roster-shell">
     <div class="upload-card glass">
       <div class="dropzone" id="rosterDrop">
@@ -374,7 +374,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 </section>
 
 <section class="view" id="view-pay">
-  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.43</span><h2>Estimate the payslip you will actually receive.</h2><p>Choose the payslip month first. Pay Intelligence automatically links the current month's fixed salary with the previous month's activity, PayReport and Travel Expenses.</p></div></div>
+  <div class="section-head"><div><span class="chip">PAY INTELLIGENCE · V1.44</span><h2>Estimate the payslip you will actually receive.</h2><p>Choose the payslip month first. Pay Intelligence automatically links the current month's fixed salary with the previous month's activity, PayReport and Travel Expenses.</p></div></div>
 
   <div class="ops-card glass pay-cycle-card">
     <div class="pay-cycle-head"><div><div class="eyebrow">01 · PAYSLIP TARGET</div><h3>Which payslip do you want to estimate?</h3><p>For a June payslip, the fixed salary is June while variable activity and travel expenses normally come from May.</p></div>
@@ -512,7 +512,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
     </div>
   </div>
 </section>
-<div class="footer-note">CLA Intelligence V1.43 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
+<div class="footer-note">CLA Intelligence V1.44 PREVIEW · Eurowings Europe Ltd. Spain · Roster & pay intelligence</div>
 </main>
 </div>
 
@@ -1072,8 +1072,8 @@ function renderReconciliation(estimate){
  var netDiff=netRow?.difference;
  status.className="result-status "+diffTone(netDiff);status.textContent=netDiff==null?"Review":Math.abs(netDiff)<=0.02?"Matched ✓":"Difference "+eur(netDiff);
  kpis.innerHTML=[
-   ["Estimated net",eur(netRow?.predicted),"Model"],
-   ["Actual net",eur(netRow?.actual),"Eurowings payslip"],
+   ["Estimated net",netRow?.predicted==null?"—":eur(netRow.predicted),"Model"],
+   ["Actual net",netRow?.actual==null?"—":eur(netRow.actual),"Eurowings payslip"],
    ["Net difference",netDiff==null?"—":eur(netDiff),"Actual − estimate"],
    ["Gross difference",grossRow?.difference==null?"—":eur(grossRow.difference),"Actual − estimate"],
    ["Deduction difference",dedRow?.difference==null?"—":eur(dedRow.difference),"Actual − estimate"]
