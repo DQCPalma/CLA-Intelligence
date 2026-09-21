@@ -1161,33 +1161,102 @@ function diffTone(v){
 function renderReconciliation(estimate){
  var title=document.getElementById("reconciliationTitle"),sub=document.getElementById("reconciliationSubtitle"),status=document.getElementById("reconciliationStatus"),kpis=document.getElementById("reconciliationKpis"),table=document.getElementById("reconciliationTable");
  if(!payslipParsed){
-   title.textContent="Waiting for actual payslip";sub.textContent="Upload the real Eurowings payslip for "+monthLabelFromKey(targetPayslipMonth())+" to compare forecast versus actual payroll.";status.className="result-status review";status.textContent="Pending";kpis.innerHTML="";table.innerHTML="";return;
+   title.textContent="Waiting for actual payslip";
+   sub.textContent="Upload the real Eurowings payslip for "+monthLabelFromKey(targetPayslipMonth())+" to compare the independent forecast with actual payroll.";
+   status.className="result-status review";status.textContent="Pending";kpis.innerHTML="";table.innerHTML="";return;
  }
  if(!payslipMatchesTarget()){
-   title.textContent="Payslip month does not match";sub.textContent="The uploaded payslip is "+monthLabelFromKey(payslipParsed.payslipMonth)+" but the selected target is "+monthLabelFromKey(targetPayslipMonth())+".";status.className="result-status risk";status.textContent="Wrong month";kpis.innerHTML="";table.innerHTML="";return;
+   title.textContent="Payslip month does not match";
+   sub.textContent="The uploaded payslip is "+monthLabelFromKey(payslipParsed.payslipMonth)+" but the selected target is "+monthLabelFromKey(targetPayslipMonth())+".";
+   status.className="result-status risk";status.textContent="Wrong month";kpis.innerHTML="";table.innerHTML="";return;
  }
- if(!estimate){
-   title.textContent="Actual payslip loaded";sub.textContent="Run Pay Intelligence to compare the model with the real payroll.";status.className="result-status review";status.textContent="Ready";return;
+ if(!estimate||!lastPayConfig){
+   title.textContent="Actual payslip loaded";
+   sub.textContent="Run the forecast to compare it with the real payroll.";
+   status.className="result-status review";status.textContent="Ready";return;
  }
- var rec=window.CLA_PAY_ENGINE.reconcileEstimate(estimate,payslipParsed),netRow=rec.rows.find(function(x){return x.key==="net"}),grossRow=rec.rows.find(function(x){return x.key==="gross"}),dedRow=rec.rows.find(function(x){return x.key==="deductions"});
- title.textContent="Estimated versus Eurowings actual";
- sub.textContent=monthLabelFromKey(payslipParsed.payslipMonth)+" · "+(payslipParsed.payGrade||"pay grade not detected")+" · actual payroll imported";
- var netDiff=netRow?.difference;
- status.className="result-status "+diffTone(netDiff);status.textContent=netDiff==null?"Review":Math.abs(netDiff)<=0.02?"Matched ✓":"Difference "+eur(netDiff);
+
+ // Keep the original forecast untouched. A separate reconciled calculation may use
+ // payroll-only factors discovered on the actual payslip to explain the variance.
+ var reconciledCfg=Object.assign({},lastPayConfig,{
+   flightMonetaryBenefits:payslipParsed.flightMonetaryBenefits!=null?payslipParsed.flightMonetaryBenefits:lastPayConfig.flightMonetaryBenefits,
+   extraPaymentProrata:payslipParsed.extraPaymentProrata!=null?payslipParsed.extraPaymentProrata:lastPayConfig.extraPaymentProrata
+ });
+ var reconciled=window.CLA_PAY_ENGINE.estimate(reconciledCfg);
+
+ var actual={
+   fixed:payslipParsed.claSalary,
+   variable:payslipParsed.variable?.total,
+   travel:payslipParsed.travelTotal,
+   flightBenefits:payslipParsed.flightMonetaryBenefits,
+   extraProrata:payslipParsed.extraPaymentProrata,
+   gross:payslipParsed.totalPayments,
+   tax:payslipParsed.deductions?.taxTotal,
+   ss:payslipParsed.deductions?.ssTotal,
+   deductions:payslipParsed.totalDeductions,
+   net:payslipParsed.netAmount
+ };
+ var forecast={
+   fixed:estimate.fixed,variable:estimate.variable?.total,travel:estimate.perDiem,
+   flightBenefits:lastPayConfig.flightBenefitsKnown?estimate.flightMonetaryBenefits:null,
+   extraProrata:lastPayConfig.extraProrataKnown?estimate.extraPaymentProrata:null,
+   gross:estimate.gross,tax:estimate.tax,ss:estimate.ss,
+   deductions:(estimate.tax!=null&&estimate.ss!=null)?Math.round((estimate.tax+estimate.ss)*100)/100:null,
+   net:estimate.net
+ };
+ var reconciledMap={
+   fixed:reconciled.fixed,variable:reconciled.variable?.total,travel:reconciled.perDiem,
+   flightBenefits:reconciled.flightMonetaryBenefits,extraProrata:reconciled.extraPaymentProrata,
+   gross:reconciled.gross,tax:reconciled.tax,ss:reconciled.ss,
+   deductions:Math.round((reconciled.tax+reconciled.ss)*100)/100,net:reconciled.net
+ };
+
+ var forecastVariance=(actual.net==null||forecast.net==null)?null:Math.round((actual.net-forecast.net)*100)/100;
+ var residual=(actual.net==null||reconciledMap.net==null)?null:Math.round((actual.net-reconciledMap.net)*100)/100;
+ var exact=residual!=null&&Math.abs(residual)<=0.02;
+
+ title.textContent=exact?"Forecast gap fully explained":"Forecast versus Eurowings actual";
+ sub.textContent=exact
+   ? monthLabelFromKey(payslipParsed.payslipMonth)+" · original forecast preserved · payslip-only factors explain the remaining variance"
+   : monthLabelFromKey(payslipParsed.payslipMonth)+" · reconciliation still has an unexplained residual";
+ status.className="result-status "+(exact?"ok":diffTone(residual));
+ status.textContent=exact?"Reconciled to €0.00 ✓":(residual==null?"Review":"Residual "+eur(residual));
+
  kpis.innerHTML=[
-   ["Estimated net",netRow?.predicted==null?"—":eur(netRow.predicted),"Model"],
-   ["Actual net",netRow?.actual==null?"—":eur(netRow.actual),"Eurowings payslip"],
-   ["Net difference",netDiff==null?"—":eur(netDiff),"Actual − estimate"],
-   ["Gross difference",grossRow?.difference==null?"—":eur(grossRow.difference),"Actual − estimate"],
-   ["Deduction difference",dedRow?.difference==null?"—":eur(dedRow.difference),"Actual − estimate"]
- ].map(function(x,i){return '<div class="pay-kpi '+(i===1||i===2?"highlight":"")+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
- table.innerHTML='<table><thead><tr><th>Component</th><th>Estimated</th><th>Eurowings actual</th><th>Difference</th></tr></thead><tbody>'+rec.rows.map(function(x){return '<tr class="'+diffTone(x.difference)+'"><td>'+reconciliationLabel(x.key)+'</td><td>'+(x.predicted==null?"—":eur(x.predicted))+'</td><td>'+(x.actual==null?"—":eur(x.actual))+'</td><td>'+(x.difference==null?"—":eur(x.difference))+'</td></tr>'}).join("")+'</tbody></table>';
- var notes=[];
- if(payslipParsed.ssContributionBase!=null&&estimate.ssBase!=null&&Math.abs(payslipParsed.ssContributionBase-estimate.ssBase)>0.01)notes.push("Actual SS contribution base "+eur(payslipParsed.ssContributionBase)+" vs model "+eur(estimate.ssBase)+".");
- if(payslipParsed.extraPaymentProrata)notes.push("Payslip includes extra-payment prorata "+eur(payslipParsed.extraPaymentProrata)+" (SS-base only). Model input: "+eur(estimate.extraPaymentProrata||0)+".");
- if(payslipParsed.flightMonetaryBenefits)notes.push("Payslip reports flight monetary benefits "+eur(payslipParsed.flightMonetaryBenefits)+" (tax + SS, non-cash). Model input: "+eur(estimate.flightMonetaryBenefits||0)+".");
- if(payslipParsed.deductions?.taxReturn)notes.push("Additional tax line detected: "+eur(payslipParsed.deductions.taxReturn)+".");
- if(notes.length)table.innerHTML+='<div class="contract-callout"><strong>Why is there a difference?</strong><br>'+notes.join("<br>")+'</div>';
+   ["Forecast net",forecast.net==null?"—":eur(forecast.net),"Independent pre-payslip model",""],
+   ["Actual net",actual.net==null?"—":eur(actual.net),"Eurowings payslip","highlight"],
+   ["Forecast variance",forecastVariance==null?"—":moneyUiDelta(forecastVariance),"Actual − forecast",""],
+   ["Reconciled net",reconciledMap.net==null?"—":eur(reconciledMap.net),"Uses payslip-only factors to explain","reconciled"],
+   ["Residual",residual==null?"—":moneyUiDelta(residual),"Actual − reconciled","reconciled"]
+ ].map(function(x){return '<div class="pay-kpi '+x[3]+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
+
+ var keys=["fixed","variable","travel","flightBenefits","extraProrata","gross","tax","ss","deductions","net"];
+ function displayValue(v,unknown){return unknown?"Unknown":(v==null?"—":eur(v))}
+ table.innerHTML='<table><thead><tr><th>Component</th><th>Forecast</th><th>Reconciled</th><th>Eurowings actual</th><th>Residual</th></tr></thead><tbody>'+
+   keys.map(function(key){
+     var unknown=(key==="flightBenefits"&&!lastPayConfig.flightBenefitsKnown)||(key==="extraProrata"&&!lastPayConfig.extraProrataKnown);
+     var a=actual[key],r=reconciledMap[key],d=(a==null||r==null)?null:Math.round((a-r)*100)/100;
+     return '<tr class="'+diffTone(d)+'"><td>'+reconciliationLabel(key)+'</td><td>'+displayValue(forecast[key],unknown)+'</td><td>'+displayValue(r,false)+'</td><td>'+displayValue(a,false)+'</td><td>'+displayValue(d,false)+'</td></tr>';
+   }).join("")+'</tbody></table>';
+
+ var benefit=payslipParsed.flightMonetaryBenefits;
+ var benefitTax=(benefit!=null&&reconciled.taxRate!=null)?Math.round(benefit*reconciled.taxRate)/100:null;
+ var ssLift=(payslipParsed.ssContributionBase!=null&&estimate.ssBase!=null)?Math.round((payslipParsed.ssContributionBase-estimate.ssBase)*100)/100:null;
+ var explainer=[
+   ["Non-cash flight benefit",benefit==null?"—":eur(benefit),benefitTax==null?"Not available before payslip":"Adds "+eur(benefitTax)+" tax at "+reconciled.taxRate+"% and can increase the SS base."],
+   ["Extra-payment prorata",payslipParsed.extraPaymentProrata==null?"—":eur(payslipParsed.extraPaymentProrata),payslipParsed.extraPaymentProrata==null?"Not detected":"Contribution-base factor; it is not cash paid to the employee."],
+   ["SS-base uplift",ssLift==null?"—":moneyUiDelta(ssLift),(payslipParsed.ssContributionBase!=null?"Actual SS base "+eur(payslipParsed.ssContributionBase)+". ":"")+(reconciled.ssBase!=null?"Reconciled model "+eur(reconciled.ssBase)+".":"")]
+ ];
+ table.innerHTML+='<div class="reconcile-explainer">'+explainer.map(function(x){return '<article><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></article>'}).join("")+'</div>';
+
+ if(exact){
+   table.innerHTML+='<div class="contract-callout"><strong>Reconciliation complete.</strong> The forecast difference is explained by payroll-only factors that were not known before the payslip. The original forecast has not been retroactively changed.</div>';
+ }else{
+   var notes=[];
+   if(payslipParsed.deductions?.taxReturn)notes.push("Additional tax line detected: "+eur(payslipParsed.deductions.taxReturn)+".");
+   if(payslipParsed.ssContributionBase!=null)notes.push("Actual SS contribution base: "+eur(payslipParsed.ssContributionBase)+".");
+   if(notes.length)table.innerHTML+='<div class="contract-callout"><strong>Still under review.</strong> '+notes.join(" ")+'</div>';
+ }
 }
 
 function runPayEstimate(){
