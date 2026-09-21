@@ -110,7 +110,7 @@ function summarize(records,period,homeBase="PMI"){
   const byDate={};for(const d of datesInMonth(period))byDate[d]=[];
   records.forEach(r=>{if(r.date?.startsWith(period))(byDate[r.date]??=[]).push(r)});
   const days=Object.entries(byDate).map(([date,items])=>{
-    const cats=new Set(items.map(i=>i.codeCategory||codeInfo(i.rosterCode)?.category||i.type));
+    const cats=new Set(items.map(i=>codeInfo(i.rosterCode)?.category||i.codeCategory||i.type));
     const codes=items.map(i=>i.rosterCode||i.flight).filter(Boolean);
     const flightItems=items.filter(i=>i.type==="flight");
     let state="empty";
@@ -142,7 +142,7 @@ function summarize(records,period,homeBase="PMI"){
   const offDates=uniqueDates(d=>d.state==="off");
   const requestedOffDates=uniqueDates(d=>d.codes.some(c=>codeApi?.isRequestedOff?.(c)));
   const medicalDates=uniqueDates(d=>d.cats.includes("medical"));
-  const standbyDates=uniqueDates(d=>d.items.some(i=>i.codeCategory==="standby"&&!codeApi?.isReserve?.(i.rosterCode)));
+  const standbyDates=uniqueDates(d=>d.items.some(i=>(codeInfo(i.rosterCode)?.category||i.codeCategory)==="standby"&&!codeApi?.isReserve?.(i.rosterCode)));
   const reserveDates=uniqueDates(d=>d.items.some(i=>codeApi?.isReserve?.(i.rosterCode)));
   const vacationDates=uniqueDates(d=>d.cats.includes("vacation"));
   const sickDates=uniqueDates(d=>d.cats.includes("sick"));
