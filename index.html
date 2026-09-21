@@ -759,7 +759,7 @@ function runRosterAudit(){
  card.scrollIntoView({behavior:"smooth",block:"start"});
  localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),period:parsedRoster.period,model:profile.model||"",result:result,summary:{off:summary.offDays,duty:summary.dutyDays,sectors:summary.sectors,blocks:summary.dutyBlocks.length}}));
 }
-var payReportParsed=null,travelExpensesParsed=null;
+var payReportParsed=null,travelExpensesParsed=null,travelPendingFile=null;
 function eur(v){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(Number(v)||0)}
 function roleCodeFromProfile(rank){
  return rank==="Captain"?"CPT":rank==="Purser"?"PU":rank==="Flight Attendant"?"FA":"FO";
@@ -852,18 +852,40 @@ function travelSummaryCards(p){
   ["Categories",cats||"Summary detected"]
  ].map(function(x){return '<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>'}).join("");
 }
-async function readTravelExpensesFile(file){
- var st=document.getElementById("travelStatus");st.className="result-status review";st.textContent="Reading…";
+function isPdfPasswordError(err){
+ var name=String(err?.name||""),msg=String(err?.message||"");
+ return name==="PasswordException"||/password/i.test(name)||/password/i.test(msg);
+}
+function showTravelPassword(message){
+ var box=document.getElementById("travelPasswordBox"),hint=document.getElementById("travelPasswordHint");
+ box.hidden=false;box.classList.toggle("error",!!message);
+ hint.textContent=message||"The password will be cleared immediately after the PDF is opened.";
+ setTimeout(function(){document.getElementById("travelPassword").focus()},0);
+}
+function hideTravelPassword(){
+ var box=document.getElementById("travelPasswordBox"),input=document.getElementById("travelPassword");
+ input.value="";box.hidden=true;box.classList.remove("error");
+}
+async function readTravelExpensesFile(file,password){
+ var st=document.getElementById("travelStatus");st.className="result-status review";st.textContent=password?"Unlocking…":"Reading…";
+ travelPendingFile=file||travelPendingFile;
  try{
-   travelExpensesParsed=await window.CLA_PAY_ENGINE.readTravelExpenses(file);
+   travelExpensesParsed=await window.CLA_PAY_ENGINE.readTravelExpenses(travelPendingFile,password||"");
    if(!travelExpensesParsed.total)throw new Error("Travel total not found");
    st.className="result-status ok";st.textContent="Verified";
    var box=document.getElementById("travelSummary");box.style.display="grid";box.innerHTML=travelSummaryCards(travelExpensesParsed);
    document.getElementById("payPerDiem").value=travelExpensesParsed.total.toFixed(2);
    if(travelExpensesParsed.payrollMonth)document.getElementById("payPayrollMonth").value=travelExpensesParsed.payrollMonth;
+   hideTravelPassword();travelPendingFile=null;
  }catch(err){
-   travelExpensesParsed=null;st.className="result-status risk";st.textContent="Could not read";
-   document.getElementById("travelSummary").style.display="none";
+   travelExpensesParsed=null;document.getElementById("travelSummary").style.display="none";
+   if(isPdfPasswordError(err)){
+     st.className="result-status review";st.textContent="Password required";
+     showTravelPassword(password?"Incorrect password. Try again.":"This PDF is encrypted. Enter its password to continue.");
+   }else{
+     st.className="result-status risk";st.textContent="Could not read";
+     hideTravelPassword();travelPendingFile=null;
+   }
  }
 }
 function runPayEstimate(){
@@ -957,6 +979,15 @@ var td=document.getElementById("travelDrop");
 ["dragenter","dragover"].forEach(function(ev){td.addEventListener(ev,function(e){e.preventDefault();td.classList.add("drag")})});
 ["dragleave","drop"].forEach(function(ev){td.addEventListener(ev,function(e){e.preventDefault();td.classList.remove("drag")})});
 td.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readTravelExpensesFile(file)});
+document.getElementById("unlockTravel").addEventListener("click",function(){
+ var password=document.getElementById("travelPassword").value;
+ if(!travelPendingFile)return;
+ if(!password){showTravelPassword("Enter the PDF password first.");return}
+ readTravelExpensesFile(travelPendingFile,password);
+});
+document.getElementById("travelPassword").addEventListener("keydown",function(e){
+ if(e.key==="Enter"){e.preventDefault();document.getElementById("unlockTravel").click()}
+});
 loadProfile();
 syncPayFromProfile();
 renderSavedRecent();
