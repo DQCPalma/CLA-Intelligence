@@ -878,6 +878,9 @@ function monthLabelFromKey(v){
 function payReportMatchesTarget(){
  return !!(payReportParsed&&payReportParsed.activityMonth&&payReportParsed.activityMonth===targetActivityMonth());
 }
+function expenseMatchesTarget(){
+ return !!(expenseReportParsed&&expenseReportParsed.activityMonth&&expenseReportParsed.activityMonth===targetActivityMonth());
+}
 function travelMatchesTarget(){
  return !!(travelExpensesParsed&&travelExpensesParsed.activityMonth&&travelExpensesParsed.activityMonth===targetActivityMonth());
 }
@@ -890,9 +893,9 @@ function syncPayCycle(){
  document.getElementById("cyclePayslipMonth").textContent=monthLabelFromKey(payslip);
  document.getElementById("cycleActivityMonth").textContent=monthLabelFromKey(activity);
  document.getElementById("cycleDocsLabel").textContent=monthLabelFromKey(activity);
- document.getElementById("cycleDocsText").textContent="PayReport + Travel Expenses for "+monthLabelFromKey(activity);
+ document.getElementById("cycleDocsText").textContent="PayReport + Expenses Report + Travel Expenses for "+monthLabelFromKey(activity);
  document.getElementById("payReportRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the PayReport for "+monthLabelFromKey(activity)+".";
- document.getElementById("travelRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the Travel Expenses report for "+monthLabelFromKey(activity)+".";
+ document.getElementById("expenseRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the Expenses Report / Spesen for "+monthLabelFromKey(activity)+".";\n document.getElementById("travelRequirement").textContent="For the "+monthLabelFromKey(payslip)+" payslip, upload the Travel Expenses payroll transfer for "+monthLabelFromKey(activity)+".";
  document.getElementById("payslipRequirement").textContent="Upload the actual Eurowings payslip for "+monthLabelFromKey(payslip)+" to reconcile estimated versus paid payroll.";
  if(lastPayEstimate)renderReconciliation(lastPayEstimate);
  var y=Number((payslip||"").slice(0,4));
@@ -903,20 +906,32 @@ function syncPayCycle(){
  validatePaySources();
 }
 function validatePaySources(){
- var expected=targetActivityMonth(),target=targetPayslipMonth(),pSt=document.getElementById("payReportStatus"),tSt=document.getElementById("travelStatus"),sSt=document.getElementById("payslipStatus");
+ var expected=targetActivityMonth(),target=targetPayslipMonth(),pSt=document.getElementById("payReportStatus"),eSt=document.getElementById("expenseStatus"),tSt=document.getElementById("travelStatus"),sSt=document.getElementById("payslipStatus");
  if(payReportParsed){
    if(payReportMatchesTarget()){pSt.className="result-status ok";pSt.textContent="Correct month ✓"}
    else{pSt.className="result-status risk";pSt.textContent="Wrong month";}
  }else{pSt.className="result-status review";pSt.textContent="Need "+monthLabelFromKey(expected)}
+
+ if(expenseReportParsed){
+   if(expenseMatchesTarget()){eSt.className="result-status ok";eSt.textContent="Correct month ✓"}
+   else{eSt.className="result-status risk";eSt.textContent="Wrong month"}
+ }else{eSt.className="result-status review";eSt.textContent="Need "+monthLabelFromKey(expected)}
+
  if(travelExpensesParsed){
    if(travelMatchesTarget()){
-     tSt.className="result-status ok";tSt.textContent="Correct month ✓";
-     document.getElementById("payPerDiem").value=travelExpensesParsed.total.toFixed(2);
-   }else{
-     tSt.className="result-status risk";tSt.textContent="Wrong month";
-     document.getElementById("payPerDiem").value="0";
-   }
+     var cross=expenseMatchesTarget()?Math.abs(travelExpensesParsed.total-expenseReportParsed.total):0;
+     if(expenseMatchesTarget()&&cross>0.02){tSt.className="result-status review";tSt.textContent="Month OK · mismatch"}
+     else{tSt.className="result-status ok";tSt.textContent="Correct month ✓"}
+   }else{tSt.className="result-status risk";tSt.textContent="Wrong month"}
  }else{tSt.className="result-status review";tSt.textContent="Need "+monthLabelFromKey(expected)}
+
+ var travelValue=0;
+ if(expenseMatchesTarget()&&travelMatchesTarget()){
+   travelValue=Math.abs(travelExpensesParsed.total-expenseReportParsed.total)<=0.02?travelExpensesParsed.total:expenseReportParsed.total;
+ }else if(expenseMatchesTarget())travelValue=expenseReportParsed.total;
+ else if(travelMatchesTarget())travelValue=travelExpensesParsed.total;
+ document.getElementById("payPerDiem").value=travelValue?travelValue.toFixed(2):"0";
+
  if(sSt){
    if(payslipParsed){
      if(payslipMatchesTarget()){sSt.className="result-status ok";sSt.textContent="Correct month ✓"}
