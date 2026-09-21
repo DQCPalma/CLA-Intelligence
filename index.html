@@ -141,7 +141,7 @@ textarea:focus,input:focus,select:focus{border-color:rgba(88,166,255,.6);box-sha
 .pay-intel-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:14px;margin-bottom:14px}.pay-config-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.pay-config-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.pay-lead{color:#7f95ad;font-size:11px;line-height:1.6;max-width:900px}.suffix-field{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:#081522;overflow:hidden}.suffix-field input{border:0!important;border-radius:0!important;background:transparent!important;min-width:0}.suffix-field b{padding:0 11px;color:#6f88a3;font-size:10px}.contract-callout{margin-top:12px;padding:11px 13px;border:1px solid rgba(84,169,255,.14);background:rgba(84,169,255,.035);border-radius:13px;color:#8ca4bd;font-size:10px;line-height:1.55}.contract-callout strong{color:#dcecff}
 .payreport-card{margin-top:14px}.payreport-head,.pay-result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.payreport-head h3,.pay-result-head h3{font-size:22px;margin:5px 0}.payreport-head p,.pay-result-head p{font-size:11px;color:#8097b0;line-height:1.5;max-width:780px}.payreport-drop{margin-top:14px;border:1px dashed rgba(84,169,255,.3);border-radius:18px;padding:24px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:rgba(84,169,255,.025);color:#8ea6bf}.payreport-drop strong{color:#f1f6ff}.payreport-drop span,.payreport-drop small{font-size:9px}.payreport-summary{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.payreport-summary article{border:1px solid var(--line);border-radius:13px;padding:11px;background:rgba(255,255,255,.018)}.payreport-summary small{display:block;color:#6f87a0;font-size:8px;text-transform:uppercase;letter-spacing:.08em}.payreport-summary b{display:block;margin-top:5px;font-size:14px}
 .pay-result-shell{margin-top:14px}.pay-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}.pay-kpi{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.02)}.pay-kpi small{display:block;color:#7b92aa;font-size:9px}.pay-kpi strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.035em}.pay-kpi.highlight{border-color:rgba(94,234,212,.2);background:rgba(94,234,212,.035)}.pay-breakdown{margin-top:14px;overflow:auto}.pay-breakdown table{width:100%;border-collapse:collapse;font-size:10px}.pay-breakdown th,.pay-breakdown td{padding:10px;border-bottom:1px solid var(--line);text-align:right}.pay-breakdown th:first-child,.pay-breakdown td:first-child{text-align:left}.pay-breakdown th{color:#748ba4;font-size:8px;text-transform:uppercase;letter-spacing:.08em}.pay-breakdown .total td{font-weight:800;color:#eef7ff}
-.calibration-card{margin-top:14px}.calibration-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;margin-top:14px}.calibration-flow span{border:1px solid var(--line);border-radius:15px;padding:14px;background:rgba(255,255,255,.018)}.calibration-flow b,.calibration-flow small{display:block}.calibration-flow b{font-size:13px}.calibration-flow small{font-size:9px;color:#7289a2;margin-top:4px}.calibration-flow i{font-style:normal;color:#5de6ff}
+.calibration-card{margin-top:14px}.calibration-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;margin-top:14px}.calibration-flow.four{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr}.calibration-flow span{border:1px solid var(--line);border-radius:15px;padding:14px;background:rgba(255,255,255,.018)}.calibration-flow b,.calibration-flow small{display:block}.calibration-flow b{font-size:13px}.calibration-flow small{font-size:9px;color:#7289a2;margin-top:4px}.calibration-flow i{font-style:normal;color:#5de6ff}
 @media(max-width:1100px){.pay-intel-grid{grid-template-columns:1fr}.pay-config-grid{grid-template-columns:repeat(2,1fr)}.pay-kpis{grid-template-columns:repeat(2,1fr)}}
 .beta-note{border:1px solid rgba(84,169,255,.15);border-radius:13px;padding:10px 12px;background:rgba(84,169,255,.04);color:#7fa1c5;font-size:9px;line-height:1.5;margin-top:12px}
 .roster-shell{max-width:1040px}
@@ -749,7 +749,7 @@ function runRosterAudit(){
  card.scrollIntoView({behavior:"smooth",block:"start"});
  localStorage.setItem("cla-last-roster-audit",JSON.stringify({ts:Date.now(),period:parsedRoster.period,model:profile.model||"",result:result,summary:{off:summary.offDays,duty:summary.dutyDays,sectors:summary.sectors,blocks:summary.dutyBlocks.length}}));
 }
-var payReportParsed=null;
+var payReportParsed=null,travelExpensesParsed=null;
 function eur(v){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(Number(v)||0)}
 function roleCodeFromProfile(rank){
  return rank==="Captain"?"CPT":rank==="Purser"?"PU":rank==="Flight Attendant"?"FA":"FO";
@@ -833,6 +833,29 @@ async function readPayReportFile(file){
    }
  }catch(err){payReportParsed=null;st.className="result-status risk";st.textContent="Could not read";document.getElementById("payReportSummary").style.display="none"}
 }
+function travelSummaryCards(p){
+ var cats=(p.categories||[]).map(function(x){return x.code+" · "+x.label+" "+eur(x.amount)}).join("<br>");
+ return [
+  ["Payroll month",p.payrollMonth||"Detected"],
+  ["Trips",p.tripCount||"—"],
+  ["Travel total",eur(p.total)],
+  ["Categories",cats||"Summary detected"]
+ ].map(function(x){return '<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>'}).join("");
+}
+async function readTravelExpensesFile(file){
+ var st=document.getElementById("travelStatus");st.className="result-status review";st.textContent="Reading…";
+ try{
+   travelExpensesParsed=await window.CLA_PAY_ENGINE.readTravelExpenses(file);
+   if(!travelExpensesParsed.total)throw new Error("Travel total not found");
+   st.className="result-status ok";st.textContent="Verified";
+   var box=document.getElementById("travelSummary");box.style.display="grid";box.innerHTML=travelSummaryCards(travelExpensesParsed);
+   document.getElementById("payPerDiem").value=travelExpensesParsed.total.toFixed(2);
+   if(travelExpensesParsed.payrollMonth)document.getElementById("payPayrollMonth").value=travelExpensesParsed.payrollMonth;
+ }catch(err){
+   travelExpensesParsed=null;st.className="result-status risk";st.textContent="Could not read";
+   document.getElementById("travelSummary").style.display="none";
+ }
+}
 function runPayEstimate(){
  var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),grade=Number(document.getElementById("payGrade").value);
  if(!document.getElementById("payTaxModel").value){document.getElementById("payEstimateTitle").textContent="Select tax treatment";document.getElementById("payEstimateSubtitle").textContent="Pay Intelligence does not assume a tax regime for the employee.";document.getElementById("payConfidence").className="result-status review";document.getElementById("payConfidence").textContent="Tax setup";return}
@@ -845,21 +868,22 @@ function runPayEstimate(){
  };
  var r=window.CLA_PAY_ENGINE.estimate(cfg),title=document.getElementById("payEstimateTitle"),sub=document.getElementById("payEstimateSubtitle"),conf=document.getElementById("payConfidence");
  if(!r.available){title.textContent="Salary table needs input";sub.textContent=r.reason;conf.className="result-status review";conf.textContent="Manual input";document.getElementById("payKpis").innerHTML="";document.getElementById("payBreakdown").innerHTML="";return}
- var hasReport=!!payReportParsed,cabin=role==="PU"||role==="FA";
- title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":"PayReport verified salary model"):"Roster-era salary estimate setup";
- sub.textContent=(hasReport?(payReportParsed.periodStart+" → "+payReportParsed.periodEnd+" · activity paid the following month"):"No PayReport uploaded")+" · "+r.contract.label+" · "+r.taxModel.label;
- conf.className="result-status "+(hasReport&&!cabin?"ok":"review");conf.textContent=hasReport&&!cabin?"High confidence":"Estimate";
+ var hasReport=!!payReportParsed,hasTravel=!!travelExpensesParsed,cabin=role==="PU"||role==="FA";
+ title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":(hasTravel?"Payroll inputs verified":"PayReport verified salary model")):(hasTravel?"Travel expenses verified":"Roster-era salary estimate setup");
+ sub.textContent=(hasReport?(payReportParsed.periodStart+" → "+payReportParsed.periodEnd+" · PayReport verified"):"No PayReport uploaded")+" · "+(hasTravel?("Travel Expenses "+eur(travelExpensesParsed.total)+" verified"):"travel allowances manual")+" · "+r.contract.label+" · "+r.taxModel.label;
+ conf.className="result-status "+(hasReport&&hasTravel&&!cabin?"ok":"review");conf.textContent=hasReport&&hasTravel&&!cabin?"Verified inputs":hasReport&&!cabin?"PayReport verified":hasTravel?"Travel verified":"Estimate";
  var items=[
    ["Full-time basic",eur(r.base),""],
    ["Fixed salary",eur(r.fixed),r.remunerationPct+"% remuneration"],
    ["Variable FDP/ADT",eur(r.variable.total),hasReport&&r.variableSupported?"PayReport verified":"Not verified"],
+   ["Travel allowances",eur(r.perDiem),hasTravel?"Travel Expenses verified":"Manual / forecast"],
    ["Gross estimate",eur(r.gross),"Before deductions"],
    ["Taxable wage base",eur(r.taxable),"Per diem excluded"],
    ["Estimated tax",eur(r.tax),r.taxRate+"%"],
    ["Social Security",r.ss===null?"—":eur(r.ss),r.ss===null?"Enter contribution base":"Estimated employee share"],
    ["Estimated net",r.net===null?"—":eur(r.net),r.net===null?"SS base required":"Provisional"]
  ];
- document.getElementById("payKpis").innerHTML=items.map(function(x,i){return '<div class="pay-kpi '+(i===3||i===7?"highlight":"")+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
+ document.getElementById("payKpis").innerHTML=items.map(function(x,i){return '<div class="pay-kpi '+(i===4||i===8?"highlight":"")+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
  var rows=r.variable.rows||[];
  var html='';
  if(rows.length){
@@ -917,6 +941,12 @@ var pd=document.getElementById("payReportDrop");
 ["dragenter","dragover"].forEach(function(ev){pd.addEventListener(ev,function(e){e.preventDefault();pd.classList.add("drag")})});
 ["dragleave","drop"].forEach(function(ev){pd.addEventListener(ev,function(e){e.preventDefault();pd.classList.remove("drag")})});
 pd.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readPayReportFile(file)});
+document.getElementById("chooseTravel").addEventListener("click",function(){document.getElementById("travelFile").click()});
+document.getElementById("travelFile").addEventListener("change",function(){if(this.files&&this.files[0])readTravelExpensesFile(this.files[0])});
+var td=document.getElementById("travelDrop");
+["dragenter","dragover"].forEach(function(ev){td.addEventListener(ev,function(e){e.preventDefault();td.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){td.addEventListener(ev,function(e){e.preventDefault();td.classList.remove("drag")})});
+td.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readTravelExpensesFile(file)});
 loadProfile();
 syncPayFromProfile();
 renderSavedRecent();
