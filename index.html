@@ -1108,7 +1108,7 @@ async function readPayslipFile(file,password){
  }
 }
 function reconciliationLabel(key){
- return ({fixed:"Fixed salary",variable:"Variable FDP / ADT",travel:"Travel allowances",gross:"Total payments",tax:"Tax deductions",ss:"Social Security",deductions:"Total deductions",net:"Net amount"})[key]||key;
+ return ({fixed:"Fixed salary",variable:"Variable FDP / ADT",travel:"Travel allowances",flightBenefits:"Flight monetary benefits",extraProrata:"Extra payment prorata",gross:"Total payments",tax:"Tax deductions",ss:"Social Security",deductions:"Total deductions",net:"Net amount"})[key]||key;
 }
 function diffTone(v){
  if(v==null)return"";
@@ -1150,31 +1150,37 @@ function runPayEstimate(){
  var role=document.getElementById("payCrewRole").value,year=Number(document.getElementById("payYear").value),grade=Number(document.getElementById("payGrade").value),payslipMonth=targetPayslipMonth(),activityMonth=targetActivityMonth();
  if(!payslipMonth){document.getElementById("payEstimateTitle").textContent="Choose payslip month";document.getElementById("payEstimateSubtitle").textContent="Select the payslip you want to estimate first.";return}
  if(!document.getElementById("payTaxModel").value){document.getElementById("payEstimateTitle").textContent="Select tax treatment";document.getElementById("payEstimateSubtitle").textContent="Pay Intelligence does not assume a tax regime for the employee.";document.getElementById("payConfidence").className="result-status review";document.getElementById("payConfidence").textContent="Tax setup";return}
+ var expenseOk=expenseMatchesTarget(),travelOk=travelMatchesTarget(),travelMismatch=expenseOk&&travelOk&&Math.abs(expenseReportParsed.total-travelExpensesParsed.total)>0.02;
+ var travelAmount=travelOk&&!travelMismatch?travelExpensesParsed.total:(expenseOk?expenseReportParsed.total:(travelOk?travelExpensesParsed.total:(n("payPerDiem")||0)));
  var cfg={
    role:role,year:year,grade:grade,contractId:document.getElementById("payContract").value,
    servicePct:n("payService"),remunerationPct:n("payRemuneration"),baseOverride:n("payBaseSalary"),
    taxModel:document.getElementById("payTaxModel").value,taxRate:n("payTaxRate"),
-   ssBase:n("paySSBase"),ssProrata:0,extraTaxable:n("payExtraTaxable")||0,extraNonTaxable:n("payExtraNonTaxable")||0,
-   perDiem:travelMatchesTarget()?travelExpensesParsed.total:(n("payPerDiem")||0),hotel:n("payHotel")||0,buckets:payReportMatchesTarget()?(payReportParsed?.buckets||{}):{}
+   ssBase:n("paySSBase"),extraTaxable:n("payExtraTaxable")||0,extraNonTaxable:n("payExtraNonTaxable")||0,
+   flightMonetaryBenefits:n("payFlightBenefits")||0,extraPaymentProrata:n("payExtraProrata")||0,
+   perDiem:travelAmount,hotel:n("payHotel")||0,buckets:payReportMatchesTarget()?(payReportParsed?.buckets||{}):{}
  };
  var r=window.CLA_PAY_ENGINE.estimate(cfg),title=document.getElementById("payEstimateTitle"),sub=document.getElementById("payEstimateSubtitle"),conf=document.getElementById("payConfidence");
  if(!r.available){title.textContent="Salary table needs input";sub.textContent=r.reason;conf.className="result-status review";conf.textContent="Manual input";document.getElementById("payKpis").innerHTML="";document.getElementById("payBreakdown").innerHTML="";return}
- var hasReport=payReportMatchesTarget(),hasTravel=travelMatchesTarget(),cabin=role==="PU"||role==="FA";
- title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":(hasTravel?"Payroll inputs verified":"PayReport verified salary model")):(hasTravel?"Travel expenses verified":"Roster-era salary estimate setup");
- sub.textContent=monthLabelFromKey(payslipMonth)+" payslip = fixed salary "+monthLabelFromKey(payslipMonth)+" + variable activity "+monthLabelFromKey(activityMonth)+" · "+(hasReport?"PayReport correct month":"PayReport missing/wrong month")+" · "+(hasTravel?("Travel Expenses "+eur(travelExpensesParsed.total)+" correct month"):"Travel Expenses missing/wrong month")+" · "+r.contract.label+" · "+r.taxModel.label;
- conf.className="result-status "+(hasReport&&hasTravel&&!cabin?"ok":"review");conf.textContent=hasReport&&hasTravel&&!cabin?"Verified inputs":hasReport&&!cabin?"PayReport verified":hasTravel?"Travel verified":"Estimate";
+ var hasReport=payReportMatchesTarget(),hasExpense=expenseMatchesTarget(),hasTravel=travelMatchesTarget(),cabin=role==="PU"||role==="FA";
+ title.textContent=hasReport?(cabin?"PayReport loaded — cabin CLA needed":((hasExpense||hasTravel)?"Payroll inputs verified":"PayReport verified salary model")):((hasExpense||hasTravel)?"Travel entitlement available":"Roster-era salary estimate setup");
+ var travelSource=travelMismatch?"Expenses Report / CLA (transfer mismatch)":(hasTravel?"Travel Expenses payroll transfer":(hasExpense?"Expenses Report / CLA":"manual travel allowance"));
+ sub.textContent=monthLabelFromKey(payslipMonth)+" payslip = fixed salary "+monthLabelFromKey(payslipMonth)+" + variable activity "+monthLabelFromKey(activityMonth)+" · "+(hasReport?"PayReport correct month":"PayReport missing/wrong month")+" · travel "+eur(r.perDiem)+" via "+travelSource+" · "+r.contract.label+" · "+r.taxModel.label;
+ conf.className="result-status "+(hasReport&&(hasExpense||hasTravel)&&!travelMismatch&&!cabin?"ok":"review");conf.textContent=hasReport&&(hasExpense||hasTravel)&&!travelMismatch&&!cabin?"Verified inputs":travelMismatch?"Travel mismatch":hasReport&&!cabin?"PayReport verified":(hasExpense||hasTravel)?"Travel verified":"Estimate";
  var items=[
    ["Full-time basic",eur(r.base),""],
    ["Fixed salary",eur(r.fixed),r.remunerationPct+"% remuneration"],
    ["Variable FDP/ADT",eur(r.variable.total),hasReport&&r.variableSupported?"PayReport verified":"Not verified"],
-   ["Travel allowances",eur(r.perDiem),hasTravel?"Travel Expenses verified":"Manual / forecast"],
-   ["Gross estimate",eur(r.gross),"Before deductions"],
-   ["Taxable wage base",eur(r.taxable),"Per diem excluded"],
+   ["Travel allowances",eur(r.perDiem),travelSource],
+   ["Flight monetary benefits",eur(r.flightMonetaryBenefits),"Taxable + SS · non-cash"],
+   ["Extra payment prorata",eur(r.extraPaymentProrata),"SS base only"],
+   ["Gross estimate",eur(r.gross),"Cash payments before deductions"],
+   ["Taxable wage base",eur(r.taxable),"Includes monetary benefits"],
    ["Estimated tax",eur(r.tax),r.taxRate+"%"],
    ["Social Security",eur(r.ss),(r.ssAuto?"Auto basis ":"Override basis ")+eur(r.ssBase)+(r.solidarity?" · solidarity "+eur(r.solidarity):"")],
    ["Estimated net",eur(r.net),"Provisional after tax & SS"]
  ];
- document.getElementById("payKpis").innerHTML=items.map(function(x,i){return '<div class="pay-kpi '+(i===4||i===8?"highlight":"")+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
+ document.getElementById("payKpis").innerHTML=items.map(function(x,i){return '<div class="pay-kpi '+(i===6||i===10?"highlight":"")+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>'}).join("");
  var rows=r.variable.rows||[];
  var html='';
  if(rows.length){
