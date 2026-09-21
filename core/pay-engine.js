@@ -89,32 +89,70 @@ function euroNumber(v){
 }
 function parseTravelExpensesText(text){
  const raw=String(text||"").replace(/\u00a0/g," ");
- const s=raw.replace(/[ \t]+/g," ");
- const rows=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const compact=raw.replace(/[ \t]+/g," ");
+ const flat=compact.replace(/\s+/g," ").trim();
+ const rows=compact.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const categories=[];
- const codeRe=/^(\d{4})\s+(.+?)\s+([\d.]+,[0-9]{2})\s+EUR\b/i;
- rows.forEach(line=>{
-   const m=line.match(codeRe);
-   if(m)categories.push({code:m[1],label:m[2].trim(),amount:money(euroNumber(m[3]))});
- });
- let total=0;
- for(let i=rows.length-1;i>=0;i--){
-   const m=rows[i].match(/^Sum\s+total\s+([\d.]+,[0-9]{2})\s+EUR\b/i);
-   if(m){total=money(euroNumber(m[1]));break}
+ const seen=new Set();
+
+ function pushCategory(code,label,amount){
+   const key=code+"|"+amount;
+   if(seen.has(key))return;
+   seen.add(key);
+   categories.push({code,label:String(label||"").trim().replace(/\s+/g," "),amount:money(amount)});
  }
- if(!total&&categories.length)total=money(categories.reduce((a,x)=>a+x.amount,0));
- const payrollMatches=[...s.matchAll(/\bPayroll\s*(\d{2})[\s\/.-]*(20\d{2})\b/gi)];
+
+ // Primary: summary transfer-to-payroll rows, e.g. 2040 / 2042.
+ for(const m of flat.matchAll(/\b(\d{4})\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9.\/\- ()]{2,90}?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)){
+   const code=m[1],label=m[2].trim(),amount=euroNumber(m[3]);
+   if(amount>0 && /^20\d\d$/.test(code))pushCategory(code,label,amount);
+ }
+
+ // Secondary: line-by-line in case PDF.js preserved line boundaries better than reading order.
+ const codeRe=/^(\d{4})\s+(.+?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/i;
+ rows.forEach(line=>{const m=line.match(codeRe);if(m&&/^20\d\d$/.test(m[1]))pushCategory(m[1],m[2],euroNumber(m[3]))});
+
+ // Find every explicit "Sum total" amount and take the final one.
+ const totals=[];
+ for(const m of flat.matchAll(/\bSum\s*total(?:\s*\/\s*transfer\s*payroll)?\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)){
+   const n=euroNumber(m[1]);if(n>0)totals.push(n);
+ }
+ let total=totals.length?money(totals[totals.length-1]):0;
+
+ // Strong fallback: the payroll-transfer summary lines themselves are authoritative.
+ if(!total&&categories.length){
+   total=money(categories.reduce((a,x)=>a+x.amount,0));
+ }
+
+ // Fallback for broken PDF reading order: inspect the section after "transfer payroll".
+ if(!total){
+   const ix=flat.toLowerCase().lastIndexOf("transfer payroll");
+   if(ix>=0){
+     const tail=flat.slice(ix,ix+900);
+     const vals=[...tail.matchAll(/([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/g)].map(m=>euroNumber(m[1])).filter(n=>n>0);
+     if(vals.length)total=money(vals[vals.length-1]);
+   }
+ }
+
  let payrollMonth="";
+ const payrollMatches=[...flat.matchAll(/\bPayroll\s*(0[1-9]|1[0-2])[\s\/.-]*(20\d{2})\b/gi)];
  if(payrollMatches.length){const m=payrollMatches[payrollMatches.length-1];payrollMonth=m[2]+"-"+m[1]}
  if(!payrollMonth){
-   const loose=[...s.matchAll(/\b(0[1-9]|1[0-2])\s+(20\d{2})\b/g)];
+   const loose=[...flat.matchAll(/\b(0[1-9]|1[0-2])\s+(20\d{2})\b/g)];
    if(loose.length){const m=loose[loose.length-1];payrollMonth=m[2]+"-"+m[1]}
  }
- const tripIds=[...s.matchAll(/\b(7\d{8,})\b/g)].map(m=>m[1]);
+
+ const tripIds=[...flat.matchAll(/\b(7\d{8,})\b/g)].map(m=>m[1]);
  const tripCount=new Set(tripIds).size;
  const intlNoOvernight=money(categories.filter(x=>/internat.*(?:no\s*overn|without\s+overnight)/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
  const intlOvernight=money(categories.filter(x=>/internat.*(?:with\s+ove|with\s+overnight)/i.test(x.label)&&!/without/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
- return {total,categories,payrollMonth,tripCount,intlNoOvernight,intlOvernight,source:"Eurowings Travel Expenses"};
+
+ return {
+   total,categories,payrollMonth,tripCount,intlNoOvernight,intlOvernight,
+   parsed:total>0,
+   parseMethod:totals.length?"explicit-total":categories.length?"summary-codes":"fallback",
+   source:"Eurowings Travel Expenses"
+ };
 }
 async function readTravelExpenses(file,password=""){
  if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
