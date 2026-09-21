@@ -858,17 +858,49 @@ rf.addEventListener("change",function(){if(rf.files&&rf.files[0])readRosterFile(
 ["dragenter","dragover"].forEach(function(ev){rd.addEventListener(ev,function(e){e.preventDefault();rd.classList.add("drag")})});["dragleave","drop"].forEach(function(ev){rd.addEventListener(ev,function(e){e.preventDefault();rd.classList.remove("drag")})});rd.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readRosterFile(file)});
 
 function refreshProfileUI(p){
- p=p||getProfile();var isCpt=p.rank==="Captain";document.getElementById("avatar").textContent=isCpt?"CPT":"FO";
- var pr=document.getElementById("payRank");if(pr)pr.value=isCpt?"Captain":"First Officer";var pb=document.getElementById("profileBadge");if(pb){pb.style.display="inline-flex";pb.innerHTML='<strong>'+(isCpt?"CPT":"FO")+'</strong><span>'+((p.base||"PMI — Palma de Mallorca").indexOf("PMI")===0?"PMI":"Spain")+' · '+((p.model||"Standard / Full-time").indexOf("Wings")>=0?"Wings 95%":(p.model||"Standard").split(" / ")[0])+'</span>'}
- var ss=document.getElementById("scopeSummary"),ms=document.getElementById("modelSummary");if(ss)ss.textContent=(isCpt?"CPT":"FO")+" · "+((p.base||"PMI").indexOf("PMI")===0?"PMI":"Spain");if(ms)ms.textContent=p.model||"Standard / Full-time";
+ p=p||getProfile();
+ var role=roleCodeFromProfile(p.rank||"First Officer"),isCockpit=role==="FO"||role==="CPT";
+ document.getElementById("avatar").textContent=role;
+ var pb=document.getElementById("profileBadge");if(pb){pb.style.display="inline-flex";pb.innerHTML='<strong>'+role+'</strong><span>'+((p.base||"PMI — Palma de Mallorca").indexOf("PMI")===0?"PMI":"Spain")+' · '+(p.model||"Full-time")+'</span>'}
+ var ss=document.getElementById("scopeSummary"),ms=document.getElementById("modelSummary");if(ss)ss.textContent=role+" · "+((p.base||"PMI").indexOf("PMI")===0?"PMI":"Spain");if(ms)ms.textContent=p.model||"Full-time";
+ if(!isCockpit&&document.getElementById("scopeSummary"))document.getElementById("scopeSummary").textContent=role+" · Cabin dataset pending";
 }
 function loadProfile(){
- try{var p=getProfile();if(p.rank)rank.value=p.rank;if(p.base)base.value=p.base;if(p.model)model.value=p.model;if(p.medical)medical.value=p.medical;refreshProfileUI(p)}catch(e){}
+ try{
+   var p=getProfile();
+   if(p.rank&&document.getElementById("rank"))document.getElementById("rank").value=p.rank;
+   if(p.base&&document.getElementById("base"))document.getElementById("base").value=p.base;
+   if(p.model&&document.getElementById("model")){
+     var migrated=p.model==="Standard / Full-time"?"Full-time":p.model;
+     document.getElementById("model").value=migrated||"Full-time";
+   }
+   if(p.medical&&document.getElementById("medical"))document.getElementById("medical").value=p.medical;
+   refreshProfileUI({...p,model:p.model==="Standard / Full-time"?"Full-time":p.model});
+ }catch(e){}
 }
 document.getElementById("saveProfile").addEventListener("click",function(){
- var p={rank:rank.value,base:base.value,model:model.value,medical:medical.value};localStorage.setItem("cla-profile",JSON.stringify(p));refreshProfileUI(p);this.textContent="Saved ✓";var self=this;setTimeout(function(){self.textContent="Save profile"},1200)
+ var p={rank:document.getElementById("rank").value,base:document.getElementById("base").value,model:document.getElementById("model").value,medical:document.getElementById("medical").value};
+ localStorage.setItem("cla-profile",JSON.stringify(p));refreshProfileUI(p);syncPayFromProfile();this.textContent="Saved ✓";var self=this;setTimeout(function(){self.textContent="Save profile"},1200)
 });
+
+// Pay Intelligence wiring
+populatePayTax();
+syncPayFromProfile();
+document.getElementById("payCrewRole").addEventListener("change",function(){updatePayGrades()});
+document.getElementById("payYear").addEventListener("change",updatePayGrades);
+document.getElementById("payGrade").addEventListener("change",updatePayBase);
+document.getElementById("payContract").addEventListener("change",updatePayContract);
+document.getElementById("payPayrollMonth").addEventListener("change",updatePayContract);
+document.getElementById("payTaxModel").addEventListener("change",updateTaxModel);
+document.getElementById("runPayEstimate").addEventListener("click",runPayEstimate);
+document.getElementById("choosePayReport").addEventListener("click",function(){document.getElementById("payReportFile").click()});
+document.getElementById("payReportFile").addEventListener("change",function(){if(this.files&&this.files[0])readPayReportFile(this.files[0])});
+var pd=document.getElementById("payReportDrop");
+["dragenter","dragover"].forEach(function(ev){pd.addEventListener(ev,function(e){e.preventDefault();pd.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){pd.addEventListener(ev,function(e){e.preventDefault();pd.classList.remove("drag")})});
+pd.addEventListener("drop",function(e){var file=e.dataTransfer.files&&e.dataTransfer.files[0];if(file)readPayReportFile(file)});
 loadProfile();
+syncPayFromProfile();
 renderSavedRecent();
 </script>
 </body>
