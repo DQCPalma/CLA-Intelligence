@@ -87,75 +87,83 @@ function euroNumber(v){
  const s=String(v||"").trim().replace(/\s/g,"").replace(/\./g,"").replace(",",".");
  const n=Number(s);return Number.isFinite(n)?n:0;
 }
+function monthKeyFromDateString(v){
+ const m=String(v||"").match(/^(\d{2})\.(\d{2})\.(20\d{2})$/);
+ return m?m[3]+"-"+m[2]:"";
+}
+function nextMonthKey(period){
+ const m=String(period||"").match(/^(20\d{2})-(\d{2})$/);if(!m)return"";
+ const d=new Date(Date.UTC(Number(m[1]),Number(m[2]),1));
+ return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");
+}
 function parseTravelExpensesText(text){
  const raw=String(text||"").replace(/\u00a0/g," ");
  const compact=raw.replace(/[ \t]+/g," ");
  const flat=compact.replace(/\s+/g," ").trim();
  const rows=compact.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const categories=[];
- const seen=new Set();
+ const categories=[],seen=new Set();
 
  function pushCategory(code,label,amount){
-   const key=code+"|"+amount;
+   const key=code+"|"+money(amount);
    if(seen.has(key))return;
    seen.add(key);
    categories.push({code,label:String(label||"").trim().replace(/\s+/g," "),amount:money(amount)});
  }
 
- // Read payroll-summary account rows only from the transfer-payroll section.
- // This avoids confusing calendar years (e.g. 2026) with payroll account codes.
+ // First look specifically for the payroll transfer accounts used by Eurowings Travel Expenses.
+ // Keep this independent from PDF reading order: encrypted PDFs can return text in unusual sequences.
+ for(const code of ["2040","2042"]){
+   const re=new RegExp("\\b"+code+"\\b[\\s\\S]{0,180}?([0-9][0-9.\\s]*,[0-9]{2})\\s*EUR","i");
+   const m=raw.match(re);
+   if(m){
+     const label=code==="2040"?"International travel without overnight":"International travel with overnight";
+     pushCategory(code,label,euroNumber(m[1]));
+   }
+ }
+
+ // Generic summary-account fallback.
  const transferIx=flat.toLowerCase().lastIndexOf("transfer payroll");
  const summaryFlat=transferIx>=0?flat.slice(transferIx):flat;
  for(const m of summaryFlat.matchAll(/\b(\d{4})\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9.\/\- ()]{2,90}?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)){
-   const code=m[1],label=m[2].trim(),amount=euroNumber(m[3]);
-   if(amount>0)pushCategory(code,label,amount);
+   const code=m[1],amount=euroNumber(m[3]);
+   if(amount>0 && !/^20\d{2}$/.test(code))pushCategory(code,m[2],amount);
  }
 
- // Secondary: line-by-line, again restricted to rows after the transfer-payroll heading when available.
- const transferRow=rows.findIndex(line=>/transfer\s+payroll/i.test(line));
- const summaryRows=transferRow>=0?rows.slice(transferRow):rows;
- const codeRe=/^(\d{4})\s+(.+?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/i;
- summaryRows.forEach(line=>{const m=line.match(codeRe);if(m)pushCategory(m[1],m[2],euroNumber(m[3]))});
-
- // Find every explicit "Sum total" amount and take the final one.
  const totals=[];
  for(const m of flat.matchAll(/\bSum\s*total(?:\s*\/\s*transfer\s*payroll)?\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)){
    const n=euroNumber(m[1]);if(n>0)totals.push(n);
  }
- let total=totals.length?money(totals[totals.length-1]):0;
+ const categoryTotal=money(categories.reduce((a,x)=>a+x.amount,0));
+ const explicitMax=totals.length?money(Math.max(...totals)):0;
+ let total=money(Math.max(categoryTotal,explicitMax));
 
- // Strong fallback: the payroll-transfer summary lines themselves are authoritative.
- if(!total&&categories.length){
-   total=money(categories.reduce((a,x)=>a+x.amount,0));
+ // Last fallback: values close to the transfer-payroll section.
+ if(!total&&transferIx>=0){
+   const tail=flat.slice(transferIx,transferIx+1000);
+   const vals=[...tail.matchAll(/([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/g)].map(m=>euroNumber(m[1])).filter(n=>n>0);
+   if(vals.length)total=money(Math.max(...vals));
  }
 
- // Fallback for broken PDF reading order: inspect the section after "transfer payroll".
- if(!total){
-   const ix=flat.toLowerCase().lastIndexOf("transfer payroll");
-   if(ix>=0){
-     const tail=flat.slice(ix,ix+900);
-     const vals=[...tail.matchAll(/([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/g)].map(m=>euroNumber(m[1])).filter(n=>n>0);
-     if(vals.length)total=money(vals[vals.length-1]);
-   }
- }
+ // Activity month = month represented by the trip dates, not the month when payroll transfers it.
+ const dateMatches=[...flat.matchAll(/\b(\d{2}\.\d{2}\.20\d{2})\b/g)].map(m=>m[1]);
+ const monthCounts={};
+ dateMatches.forEach(d=>{const k=monthKeyFromDateString(d);if(k)monthCounts[k]=(monthCounts[k]||0)+1});
+ const activityMonth=Object.entries(monthCounts).sort((a,b)=>b[1]-a[1])[0]?.[0]||"";
 
- let payrollMonth="";
- const payrollMatches=[...flat.matchAll(/\bPayroll\s*(0[1-9]|1[0-2])[\s\/.-]*(20\d{2})\b/gi)];
- if(payrollMatches.length){const m=payrollMatches[payrollMatches.length-1];payrollMonth=m[2]+"-"+m[1]}
- if(!payrollMonth){
-   const loose=[...flat.matchAll(/\b(0[1-9]|1[0-2])\s+(20\d{2})\b/g)];
-   if(loose.length){const m=loose[loose.length-1];payrollMonth=m[2]+"-"+m[1]}
- }
+ let payrollTransferMonth="";
+ const pm=[...flat.matchAll(/\bPayroll\s*(0[1-9]|1[0-2])[\s\/.-]*(20\d{2})\b/gi)];
+ if(pm.length){const m=pm[pm.length-1];payrollTransferMonth=m[2]+"-"+m[1]}
+ if(!payrollTransferMonth&&activityMonth)payrollTransferMonth=nextMonthKey(activityMonth);
 
  const tripIds=[...flat.matchAll(/\b(7\d{8,})\b/g)].map(m=>m[1]);
  const tripCount=new Set(tripIds).size;
- const intlNoOvernight=money(categories.filter(x=>/internat.*(?:no\s*overn|without\s+overnight)/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
- const intlOvernight=money(categories.filter(x=>/internat.*(?:with\s+ove|with\s+overnight)/i.test(x.label)&&!/without/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
+ const intlNoOvernight=money(categories.filter(x=>x.code==="2040"||/no\s*overn|without\s+overnight/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
+ const intlOvernight=money(categories.filter(x=>x.code==="2042"||(/with\s+ove|with\s+overnight/i.test(x.label)&&!/without/i.test(x.label))).reduce((a,x)=>a+x.amount,0));
 
  return {
-   total,categories,payrollMonth,tripCount,intlNoOvernight,intlOvernight,
+   total,categories,activityMonth,payrollTransferMonth,tripCount,intlNoOvernight,intlOvernight,
    parsed:total>0,
-   parseMethod:totals.length?"explicit-total":categories.length?"summary-codes":"fallback",
+   parseMethod:categoryTotal>0?"summary-codes":explicitMax>0?"explicit-total":"fallback",
    source:"Eurowings Travel Expenses"
  };
 }
@@ -177,10 +185,25 @@ function estimate(cfg){
  const taxModel=TAX_MODELS.find(x=>x.id===cfg.taxModel)||TAX_MODELS[0];
  const taxRate=Number(cfg.taxRate??taxModel.rate??0);
  const tax=money(taxable*taxRate/100);
- const ssBase=cfg.ssBase!==undefined&&cfg.ssBase!==null&&cfg.ssBase!==""?Number(cfg.ssBase):null;
- const ss=ssBase===null?null:money(Math.min(ssBase,year===2026?5101.20:ssBase)*0.065);
- const net=ss===null?null:money(gross-tax-ss);
- return {available:true,base,remunerationPct:rem,fixed,variable,variableSupported:cockpit,perDiem,hotel,extraTaxable,extraNonTaxable,gross,taxable,taxRate,tax,ssBase,ss,net,contract:ct,taxModel};
+
+ // Spanish employee Social Security estimate. Manual basis remains available as an override.
+ const ssMax=year===2026?5101.20:null;
+ const manualSS=cfg.ssBase!==undefined&&cfg.ssBase!==null&&cfg.ssBase!==""?Number(cfg.ssBase):null;
+ const ssProrata=money(cfg.ssProrata||0);
+ const ssUncapped=money(taxable+ssProrata);
+ const ssBase=manualSS!==null?manualSS:(ssMax?Math.min(ssUncapped,ssMax):ssUncapped);
+ const ssCore=money(ssBase*0.065); // 4.70% common + 0.15% MEI + 1.55% unemployment + 0.10% training
+
+ let solidarity=0;
+ if(year===2026 && ssUncapped>5101.20){
+   const a=Math.max(0,Math.min(ssUncapped,5611.32)-5101.20);
+   const b=Math.max(0,Math.min(ssUncapped,7651.80)-5611.32);
+   const d=Math.max(0,ssUncapped-7651.80);
+   solidarity=money(a*0.0019+b*0.0021+d*0.0024);
+ }
+ const ss=money(ssCore+solidarity);
+ const net=money(gross-tax-ss);
+ return {available:true,base,remunerationPct:rem,fixed,variable,variableSupported:cockpit,perDiem,hotel,extraTaxable,extraNonTaxable,gross,taxable,taxRate,tax,ssBase,ssUncapped,ssProrata,ssCore,solidarity,ss,ssAuto:manualSS===null,net,contract:ct,taxModel};
 }
-window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,parseTravelExpensesText,readTravelExpenses,estimate});
+window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,monthKeyFromDateString,nextMonthKey,parseTravelExpensesText,readTravelExpenses,estimate});
 })();
