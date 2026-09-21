@@ -209,6 +209,113 @@ async function readTravelExpenses(file,password=""){
  const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password);
  return {...parseTravelExpensesText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
 }
+function parsePayslipText(text){
+ const raw=String(text||"").replace(/\u00a0/g," ");
+ const flat=raw.replace(/[ \t]+/g," ").replace(/\s+/g," ").trim();
+
+ function num(v){
+   if(v==null)return null;
+   const s=String(v).trim().replace(/\s/g,"");
+   if(!s)return null;
+   const normalized=s.includes(",")?s.replace(/\./g,"").replace(",","."):s;
+   const n=Number(normalized);return Number.isFinite(n)?n:null;
+ }
+ function lineAmount(pattern){
+   const m=flat.match(pattern);return m?num(m[1]):null;
+ }
+
+ let payslipMonth="";
+ const pp=flat.match(/PAYMENT\s+PERIOD\s+(0[1-9]|1[0-2])\s*[\/.-]\s*(20\d{2})/i);
+ if(pp)payslipMonth=pp[2]+"-"+pp[1];
+ if(!payslipMonth){
+   const period=flat.match(/PERIOD\s+\d{1,2}[.\s]+(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s+(20\d{2})\s*-\s*\d{1,2}[.\s]+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s+20\d{2}/i);
+   if(period){
+     const mm={JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12"};
+     payslipMonth=period[1]+"-"+mm[period[2].slice(0,3).toUpperCase()];
+   }
+ }
+ if(!payslipMonth){
+   const loose=flat.match(/\b(0[1-9]|1[0-2])\s*[\/.-]\s*(20\d{2})\b/);
+   if(loose)payslipMonth=loose[2]+"-"+loose[1];
+ }
+
+ const pg=flat.match(/Pay\s*grade\s+([A-Z]\s*-?\s*\d{1,2})/i);
+ const payGrade=(pg?.[1]||"").replace(/\s+/g,"");
+ const po=flat.match(/Payment\s+obligation\s+([0-9]+(?:[.,][0-9]+)?)/i);
+ const paymentObligation=po?num(po[1]):null;
+
+ const claSalary=lineAmount(/CLA\s+Salary[\s\S]{0,100}?([0-9][0-9.,]+)\b/i);
+ const fdt1=lineAmount(/Flight\s+Duty\s+time\s*<\s*70[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
+ const adt1=lineAmount(/Additional\s+Duty\s+Time\s*<\s*70[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
+ const fdt2=lineAmount(/Flight\s+Duty\s+Time\s*70\s*-\s*110[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
+ const adt2=lineAmount(/Addit(?:io\.|ional)?\s*Duty\s+Time\s*70\s*-\s*110[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
+ const fdt3=lineAmount(/Flight\s+Duty\s+Time\s*>\s*110[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
+ const adt3=lineAmount(/Additional\s+Duty\s+Time\s*>\s*110[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
+
+ const travelRows=[];
+ for(const m of flat.matchAll(/Internat\.?\s*travel[^0-9]{0,90}([0-9][0-9.,]+)\b/gi)){
+   const v=num(m[1]);if(v!=null&&v>0)travelRows.push(v);
+ }
+ const travelTotal=money(travelRows.reduce((a,v)=>a+v,0));
+
+ const totalPayments=lineAmount(/Total\s+Payments\s+([0-9][0-9.,]+)/i);
+ const totalDeductions=lineAmount(/Total\s+Deductions\s+([0-9][0-9.,]+)/i);
+ const netAmount=lineAmount(/Net\s+amount\s+([0-9][0-9.,]+)/i);
+
+ const ssNonIndustrial=lineAmount(/Employee\s+non-ind\.\s*risks[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
+ const ssUnemployment=lineAmount(/Employee\s+unemployment[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
+ const ssTraining=lineAmount(/Employee\s+occup\.\s*training[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
+ const solidarity=lineAmount(/Worker'?s\s+solidarity\s+fee[\s\S]{0,90}?([0-9][0-9.,]+)\b/i);
+ const taxMain=lineAmount(/Employment\s+tax\s+deduction[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
+ const taxReturn=lineAmount(/Employment\s+tax\s+return[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
+
+ const ssTotal=money([ssNonIndustrial,ssUnemployment,ssTraining,solidarity].filter(v=>v!=null).reduce((a,v)=>a+v,0));
+ const taxTotal=money([taxMain,taxReturn].filter(v=>v!=null).reduce((a,v)=>a+v,0));
+ const variableTotal=money([fdt1,adt1,fdt2,adt2,fdt3,adt3].filter(v=>v!=null).reduce((a,v)=>a+v,0));
+
+ const ssBasisCandidates=[...flat.matchAll(/\b(5[0-9]{3}[.,][0-9]{2})\b/g)].map(m=>num(m[1])).filter(v=>v&&v>4000&&v<10000);
+ const ssContributionBase=ssBasisCandidates.length?Math.max(...ssBasisCandidates):null;
+ const tr=flat.match(/Employment\s+tax\s+deduction[\s\S]{0,120}?([0-9]+(?:[.,][0-9]+)?)\s*%/i);
+ const taxRate=tr?num(tr[1]):null;
+
+ return {
+   payslipMonth,payGrade,paymentObligation,claSalary,
+   variable:{FDT1:fdt1,ADT1:adt1,FDT2:fdt2,ADT2:adt2,FDT3:fdt3,ADT3:adt3,total:variableTotal},
+   travelRows,travelTotal,totalPayments,totalDeductions,netAmount,
+   deductions:{ssNonIndustrial,ssUnemployment,ssTraining,solidarity,ssTotal,taxMain,taxReturn,taxTotal},
+   ssContributionBase,taxRate,
+   parsed:!!(payslipMonth||netAmount||totalPayments),
+   source:"Eurowings Payslip"
+ };
+}
+async function readPayslip(file,password=""){
+ if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
+ const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password);
+ return {...parsePayslipText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
+}
+function reconcileEstimate(estimate,payslip){
+ if(!estimate||!payslip)return null;
+ const actual={
+   fixed:payslip.claSalary,
+   variable:payslip.variable?.total,
+   travel:payslip.travelTotal,
+   gross:payslip.totalPayments,
+   tax:payslip.deductions?.taxTotal,
+   ss:payslip.deductions?.ssTotal,
+   deductions:payslip.totalDeductions,
+   net:payslip.netAmount
+ };
+ const predicted={
+   fixed:estimate.fixed,variable:estimate.variable?.total,travel:estimate.perDiem,
+   gross:estimate.gross,tax:estimate.tax,ss:estimate.ss,
+   deductions:money((estimate.tax||0)+(estimate.ss||0)),net:estimate.net
+ };
+ const rows=Object.keys(actual).map(key=>{
+   const a=actual[key],p=predicted[key],difference=(a==null||p==null)?null:money(a-p);
+   return {key,predicted:p,actual:a,difference};
+ });
+ return {rows,actual,predicted};
+}
 function estimate(cfg){
  const role=cfg.role,year=Number(cfg.year),grade=Number(cfg.grade),base=Number(cfg.baseOverride)||fullSalary(year,role,grade);
  if(!base)return {available:false,reason:"Salary table is not loaded for this crew role/year. Enter the full-time monthly basic salary manually."};
@@ -242,5 +349,5 @@ function estimate(cfg){
  const net=money(gross-tax-ss);
  return {available:true,base,remunerationPct:rem,fixed,variable,variableSupported:cockpit,perDiem,hotel,extraTaxable,extraNonTaxable,gross,taxable,taxRate,tax,ssBase,ssUncapped,ssProrata,ssCore,solidarity,ss,ssAuto:manualSS===null,net,contract:ct,taxModel};
 }
-window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,monthKeyFromDateString,nextMonthKey,previousMonthKey,parseTravelExpensesText,readTravelExpenses,estimate});
+window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,monthKeyFromDateString,nextMonthKey,previousMonthKey,parseTravelExpensesText,readTravelExpenses,parsePayslipText,readPayslip,reconcileEstimate,estimate});
 })();
