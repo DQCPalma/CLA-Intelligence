@@ -83,6 +83,44 @@ async function readPayReport(file){
  const res=await window.CLA_ROSTER_ENGINE.pdfText(file);
  return {...parsePayReportText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
 }
+function euroNumber(v){
+ const s=String(v||"").trim().replace(/\s/g,"").replace(/\./g,"").replace(",",".");
+ const n=Number(s);return Number.isFinite(n)?n:0;
+}
+function parseTravelExpensesText(text){
+ const raw=String(text||"").replace(/\u00a0/g," ");
+ const s=raw.replace(/[ \t]+/g," ");
+ const rows=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const categories=[];
+ const codeRe=/^(\d{4})\s+(.+?)\s+([\d.]+,[0-9]{2})\s+EUR\b/i;
+ rows.forEach(line=>{
+   const m=line.match(codeRe);
+   if(m)categories.push({code:m[1],label:m[2].trim(),amount:money(euroNumber(m[3]))});
+ });
+ let total=0;
+ for(let i=rows.length-1;i>=0;i--){
+   const m=rows[i].match(/^Sum\s+total\s+([\d.]+,[0-9]{2})\s+EUR\b/i);
+   if(m){total=money(euroNumber(m[1]));break}
+ }
+ if(!total&&categories.length)total=money(categories.reduce((a,x)=>a+x.amount,0));
+ const payrollMatches=[...s.matchAll(/\bPayroll\s*(\d{2})[\s\/.-]*(20\d{2})\b/gi)];
+ let payrollMonth="";
+ if(payrollMatches.length){const m=payrollMatches[payrollMatches.length-1];payrollMonth=m[2]+"-"+m[1]}
+ if(!payrollMonth){
+   const loose=[...s.matchAll(/\b(0[1-9]|1[0-2])\s+(20\d{2})\b/g)];
+   if(loose.length){const m=loose[loose.length-1];payrollMonth=m[2]+"-"+m[1]}
+ }
+ const tripIds=[...s.matchAll(/\b(7\d{8,})\b/g)].map(m=>m[1]);
+ const tripCount=new Set(tripIds).size;
+ const intlNoOvernight=money(categories.filter(x=>/internat.*(?:no\s*overn|without\s+overnight)/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
+ const intlOvernight=money(categories.filter(x=>/internat.*(?:with\s+ove|with\s+overnight)/i.test(x.label)&&!/without/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
+ return {total,categories,payrollMonth,tripCount,intlNoOvernight,intlOvernight,source:"Eurowings Travel Expenses"};
+}
+async function readTravelExpenses(file){
+ if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
+ const res=await window.CLA_ROSTER_ENGINE.pdfText(file);
+ return {...parseTravelExpensesText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
+}
 function estimate(cfg){
  const role=cfg.role,year=Number(cfg.year),grade=Number(cfg.grade),base=Number(cfg.baseOverride)||fullSalary(year,role,grade);
  if(!base)return {available:false,reason:"Salary table is not loaded for this crew role/year. Enter the full-time monthly basic salary manually."};
@@ -101,5 +139,5 @@ function estimate(cfg){
  const net=ss===null?null:money(gross-tax-ss);
  return {available:true,base,remunerationPct:rem,fixed,variable,variableSupported:cockpit,perDiem,hotel,extraTaxable,extraNonTaxable,gross,taxable,taxRate,tax,ssBase,ss,net,contract:ct,taxModel};
 }
-window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,estimate});
+window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,parseTravelExpensesText,readTravelExpenses,estimate});
 })();
