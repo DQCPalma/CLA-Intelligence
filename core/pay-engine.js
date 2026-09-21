@@ -69,8 +69,10 @@ function parsePayReportText(text){
    const m=s.match(re);if(m)buckets[key]=m[2];
  });
  const day=(acc,label)=>{const re=new RegExp(acc+"\\s+([0-9.]+)d\\s+([0-9.]+)d\\s+"+label.replace(" ","\\s*"),"i"),m=s.match(re);return m?Number(m[2]):0};
+ const periodStart=period?.[1]||"",periodEnd=period?.[2]||"";
+ const activityMonth=periodEnd?monthKeyFromDateString(periodEnd):"";
  return {
-   periodStart:period?.[1]||"",periodEnd:period?.[2]||"",rank:(rank?.[1]||"").toUpperCase(),
+   periodStart,periodEnd,activityMonth,rank:(rank?.[1]||"").toUpperCase(),
    buckets,
    vacationDays:day("0100","Vacation"),
    offDays:day("0902","Off"),
@@ -94,6 +96,11 @@ function monthKeyFromDateString(v){
 function nextMonthKey(period){
  const m=String(period||"").match(/^(20\d{2})-(\d{2})$/);if(!m)return"";
  const d=new Date(Date.UTC(Number(m[1]),Number(m[2]),1));
+ return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");
+}
+function previousMonthKey(period){
+ const m=String(period||"").match(/^(20\d{2})-(\d{2})$/);if(!m)return"";
+ const d=new Date(Date.UTC(Number(m[1]),Number(m[2])-2,1));
  return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");
 }
 function parseTravelExpensesText(text){
@@ -205,5 +212,5 @@ function estimate(cfg){
  const net=money(gross-tax-ss);
  return {available:true,base,remunerationPct:rem,fixed,variable,variableSupported:cockpit,perDiem,hotel,extraTaxable,extraNonTaxable,gross,taxable,taxRate,tax,ssBase,ssUncapped,ssProrata,ssCore,solidarity,ss,ssAuto:manualSS===null,net,contract:ct,taxModel};
 }
-window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,monthKeyFromDateString,nextMonthKey,parseTravelExpensesText,readTravelExpenses,estimate});
+window.CLA_PAY_ENGINE=Object.freeze({SALARIES,CONTRACTS,TAX_MODELS,RATE_PCT,hmToDecimal,payrollHours,fullSalary,contract,monthlyService,unitRates,variableFromBuckets,parsePayReportText,readPayReport,euroNumber,monthKeyFromDateString,nextMonthKey,previousMonthKey,parseTravelExpensesText,readTravelExpenses,estimate});
 })();
