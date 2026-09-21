@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">CLA Intelligence</title>
+  <desc id="desc">Premium contract intelligence symbol in the same visual family as Flight Intelligence.</desc>
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="20%" r="95%">
+      <stop offset="0" stop-color="#142d49"/>
+      <stop offset=".56" stop-color="#0a1a2b"/>
+      <stop offset="1" stop-color="#050b14"/>
+    </radialGradient>
+    <linearGradient id="signal" x1="118" y1="386" x2="403" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8f8cff"/>
+      <stop offset=".48" stop-color="#5de6ff"/>
+      <stop offset="1" stop-color="#86f2d2"/>
+    </linearGradient>
+    <linearGradient id="soft" x1="147" y1="158" x2="359" y2="354" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5de6ff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#8f8cff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#5de6ff" stroke-opacity=".10" stroke-width="2"/>
+  <circle cx="256" cy="256" r="145" fill="none" stroke="#8f8cff" stroke-opacity=".10" stroke-width="2" stroke-dasharray="10 16"/>
+
+  <!-- contract sheet -->
+  <path d="M157 112h129l69 69v205c0 15-12 27-27 27H157c-15 0-27-12-27-27V139c0-15 12-27 27-27Z"
+        fill="url(#soft)" stroke="url(#signal)" stroke-width="15" stroke-linejoin="round"/>
+  <path d="M286 112v69h69" fill="none" stroke="url(#signal)" stroke-width="15" stroke-linejoin="round"/>
+
+  <!-- clause / intelligence lines -->
+  <path d="M176 229h113M176 276h89" fill="none" stroke="#dff9ff" stroke-opacity=".82" stroke-width="13" stroke-linecap="round"/>
+
+  <!-- validation / decision mark -->
+  <path d="m185 339 39 39 96-111" fill="none" stroke="url(#signal)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- live intelligence node -->
+  <circle cx="385" cy="111" r="14" fill="#86f2d2"/>
+</svg>
