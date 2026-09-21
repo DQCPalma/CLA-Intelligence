@@ -211,7 +211,8 @@ async function readTravelExpenses(file,password=""){
 }
 function parsePayslipText(text){
  const raw=String(text||"").replace(/\u00a0/g," ");
- const flat=raw.replace(/[ \t]+/g," ").replace(/\s+/g," ").trim();
+ const rows=raw.split(/\r?\n/).map(x=>x.replace(/[ \t]+/g," ").trim()).filter(Boolean);
+ const flat=rows.join(" ");
 
  function num(v){
    if(v==null)return null;
@@ -220,77 +221,82 @@ function parsePayslipText(text){
    const normalized=s.includes(",")?s.replace(/\./g,"").replace(",","."):s;
    const n=Number(normalized);return Number.isFinite(n)?n:null;
  }
- function lineAmount(pattern){
-   const m=flat.match(pattern);return m?num(m[1]):null;
+ function nums(line){
+   return [...String(line||"").matchAll(/-?\d+(?:[.,]\d+)?/g)].map(m=>num(m[0])).filter(v=>v!=null);
  }
+ function findRow(pattern){return rows.find(line=>pattern.test(line))||""}
+ function lastNum(line){const a=nums(line);return a.length?a[a.length-1]:null}
+ function lastAmount(pattern){return lastNum(findRow(pattern))}
 
  let payslipMonth="";
- const pp=flat.match(/PAYMENT\s+PERIOD\s+(0[1-9]|1[0-2])\s*[\/.-]\s*(20\d{2})/i);
- if(pp)payslipMonth=pp[2]+"-"+pp[1];
+ const ppr=findRow(/PAYMENT\s+PERIOD/i);
+ const ppm=ppr.match(/\b(0[1-9]|1[0-2])\s*[\/.-]\s*(20\d{2})\b/);
+ if(ppm)payslipMonth=ppm[2]+"-"+ppm[1];
  if(!payslipMonth){
-   const period=flat.match(/PERIOD\s+\d{1,2}[.\s]+(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s+(20\d{2})\s*-\s*\d{1,2}[.\s]+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s+20\d{2}/i);
-   if(period){
+   const period=findRow(/^PERIOD\b/i)||flat;
+   const m=period.match(/\b\d{1,2}[.\s]+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s+(20\d{2})\b/i);
+   if(m){
      const mm={JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12"};
-     payslipMonth=period[1]+"-"+mm[period[2].slice(0,3).toUpperCase()];
+     payslipMonth=m[2]+"-"+mm[m[1].slice(0,3).toUpperCase()];
    }
  }
  if(!payslipMonth){
-   const loose=flat.match(/\b(0[1-9]|1[0-2])\s*[\/.-]\s*(20\d{2})\b/);
-   if(loose)payslipMonth=loose[2]+"-"+loose[1];
+   const m=flat.match(/\b(0[1-9]|1[0-2])\s*[\/.-]\s*(20\d{2})\b/);
+   if(m)payslipMonth=m[2]+"-"+m[1];
  }
 
- const pg=flat.match(/Pay\s*grade\s+([A-Z]\s*-?\s*\d{1,2})/i);
- const payGrade=(pg?.[1]||"").replace(/\s+/g,"");
- const po=flat.match(/Payment\s+obligation\s+([0-9]+(?:[.,][0-9]+)?)/i);
- const paymentObligation=po?num(po[1]):null;
+ const gradeRow=findRow(/Pay\s*grade/i),gradeMatch=gradeRow.match(/([A-Z]\s*-\s*\d{1,2})/i);
+ const payGrade=(gradeMatch?.[1]||"").replace(/\s+/g,"");
+ const paymentObligation=lastAmount(/Payment\s+obligation/i);
 
- const claSalary=lineAmount(/CLA\s+Salary[\s\S]{0,100}?([0-9][0-9.,]+)\b/i);
- const fdt1=lineAmount(/Flight\s+Duty\s+time\s*<\s*70[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
- const adt1=lineAmount(/Additional\s+Duty\s+Time\s*<\s*70[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
- const fdt2=lineAmount(/Flight\s+Duty\s+Time\s*70\s*-\s*110[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
- const adt2=lineAmount(/Addit(?:io\.|ional)?\s*Duty\s+Time\s*70\s*-\s*110[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
- const fdt3=lineAmount(/Flight\s+Duty\s+Time\s*>\s*110[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
- const adt3=lineAmount(/Additional\s+Duty\s+Time\s*>\s*110[\s\S]{0,110}?([0-9][0-9.,]+)\b/i);
+ const claSalary=lastAmount(/^CLA\s+Salary\b/i);
+ const fdt1=lastAmount(/^Flight\s+Duty\s+time\s*<\s*70\b/i);
+ const adt1=lastAmount(/^Additional\s+Duty\s+Time\s*<\s*70\b/i);
+ const fdt2=lastAmount(/^Flight\s+Duty\s+Time\s*70\s*-\s*110\b/i);
+ const adt2=lastAmount(/^Addit(?:io\.|ional)?\s*Duty\s+Time\s*70\s*-\s*110\b/i);
+ const fdt3=lastAmount(/^Flight\s+Duty\s+Time\s*>\s*110\b/i);
+ const adt3=lastAmount(/^Additional\s+Duty\s+Time\s*>\s*110\b/i);
 
- const travelRows=[];
- for(const m of flat.matchAll(/Internat\.?\s*travel[^0-9]{0,90}([0-9][0-9.,]+)\b/gi)){
-   const v=num(m[1]);if(v!=null&&v>0)travelRows.push(v);
- }
+ const travelRows=rows.filter(x=>/Internat\.?\s*travel/i.test(x)).map(lastNum).filter(v=>v!=null&&v>0);
  const travelTotal=money(travelRows.reduce((a,v)=>a+v,0));
 
- const totalPayments=lineAmount(/Total\s+Payments\s+([0-9][0-9.,]+)/i);
- const totalDeductions=lineAmount(/Total\s+Deductions\s+([0-9][0-9.,]+)/i);
- const netAmount=lineAmount(/Net\s+amount\s+([0-9][0-9.,]+)/i);
+ const totalPayments=lastAmount(/Total\s+Payments/i);
+ const totalDeductions=lastAmount(/Total\s+Deductions/i);
+ const netAmount=lastAmount(/Net\s+amount/i);
 
- const ssNonIndustrial=lineAmount(/Employee\s+non-ind\.\s*risks[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
- const ssUnemployment=lineAmount(/Employee\s+unemployment[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
- const ssTraining=lineAmount(/Employee\s+occup\.\s*training[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
- const solidarity=lineAmount(/Worker'?s\s+solidarity\s+fee[\s\S]{0,90}?([0-9][0-9.,]+)\b/i);
- const taxMain=lineAmount(/Employment\s+tax\s+deduction[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
- const taxReturn=lineAmount(/Employment\s+tax\s+return[\s\S]{0,120}?([0-9][0-9.,]+)\b/i);
+ const ssNonIndustrial=lastAmount(/Employee\s+non-ind\.\s*risks/i);
+ const ssUnemployment=lastAmount(/Employee\s+unemployment/i);
+ const ssTraining=lastAmount(/Employee\s+occup\.\s*training/i);
+ const solidarity=lastAmount(/Worker'?s\s+solidarity\s+fee/i);
+ const taxMain=lastAmount(/Employment\s+tax\s+deduction/i);
+ const taxReturn=lastAmount(/Employment\s+tax\s+return/i);
 
  const ssTotal=money([ssNonIndustrial,ssUnemployment,ssTraining,solidarity].filter(v=>v!=null).reduce((a,v)=>a+v,0));
  const taxTotal=money([taxMain,taxReturn].filter(v=>v!=null).reduce((a,v)=>a+v,0));
  const variableTotal=money([fdt1,adt1,fdt2,adt2,fdt3,adt3].filter(v=>v!=null).reduce((a,v)=>a+v,0));
 
- const ssBasisCandidates=[...flat.matchAll(/\b(5[0-9]{3}[.,][0-9]{2})\b/g)].map(m=>num(m[1])).filter(v=>v&&v>4000&&v<10000);
- const ssContributionBase=ssBasisCandidates.length?Math.max(...ssBasisCandidates):null;
- const tr=flat.match(/Employment\s+tax\s+deduction[\s\S]{0,120}?([0-9]+(?:[.,][0-9]+)?)\s*%/i);
- const taxRate=tr?num(tr[1]):null;
+ const contribRows=rows.filter(x=>/5101[.,]20|contribution|Monthly payment amount|Extra payment prorata amount/i.test(x));
+ const candidates=contribRows.flatMap(nums).filter(v=>v>4000&&v<10000);
+ const ssContributionBase=candidates.length?Math.max(...candidates):null;
+
+ const taxRow=findRow(/Employment\s+tax\s+deduction/i),taxNums=nums(taxRow);
+ const taxRate=taxNums.length>=2?taxNums[taxNums.length-2]:null;
+ const extraPaymentProrata=lastAmount(/Extra\s+payment\s+prorata\s+amount/i);
+ const flightMonetaryBenefits=lastAmount(/Flight\s+monetary\s+benefits/i);
 
  return {
    payslipMonth,payGrade,paymentObligation,claSalary,
    variable:{FDT1:fdt1,ADT1:adt1,FDT2:fdt2,ADT2:adt2,FDT3:fdt3,ADT3:adt3,total:variableTotal},
    travelRows,travelTotal,totalPayments,totalDeductions,netAmount,
    deductions:{ssNonIndustrial,ssUnemployment,ssTraining,solidarity,ssTotal,taxMain,taxReturn,taxTotal},
-   ssContributionBase,taxRate,
+   ssContributionBase,taxRate,extraPaymentProrata,flightMonetaryBenefits,
    parsed:!!(payslipMonth||netAmount||totalPayments),
    source:"Eurowings Payslip"
  };
 }
 async function readPayslip(file,password=""){
  if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
- const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password);
+ const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password,{layout:"rows"});
  return {...parsePayslipText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
 }
 function reconcileEstimate(estimate,payslip){
