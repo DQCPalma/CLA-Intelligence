@@ -23,14 +23,15 @@ function kind(item){
  return"other";
 }
 function chip(item){
- const k=kind(item),code=item.type==="flight"?(item.flight||"EW"):(item.rosterCode==="DUTY"?"C/I":(item.rosterCode||item.flight||codeInfo(item)?.name||"Duty"));
+ const isCheckIn=item.rosterCode==="C/I"||item.rosterCode==="DUTY";
+ const k=kind(item),code=item.type==="flight"?(item.flight||"EW"):(isCheckIn?"C/I":(item.rosterCode||item.flight||codeInfo(item)?.name||"Duty"));
  if(item.type==="flight"){
    return `<span class="hist-chip flight"><b>${esc(code)}</b><time>${esc(item.off||"—")}</time><span>${esc((item.dep||"—")+"–"+(item.arr||"—"))}</span><small>${esc(item.on||"—")}</small></span>`;
  }
  return `<span class="hist-chip ${k}"><b>${esc(code)}</b><small>${esc(item.off||item.on?((item.off||"—")+"–"+(item.on||"—")):"—")}</small></span>`;
 }
 function agendaCard(item,date){
- const info=codeInfo(item),k=kind(item),engine=window.CLA_ROSTER_ENGINE,isCheckIn=item.rosterCode==="DUTY";
+ const info=codeInfo(item),k=kind(item),engine=window.CLA_ROSTER_ENGINE,isCheckIn=item.rosterCode==="C/I"||item.rosterCode==="DUTY";
  const title=item.type==="flight"?`${item.dep||"—"} → ${item.arr||"—"}`:(isCheckIn?"Check-in":(info?.name||item.codeName||item.rosterCode||item.flight||"Duty"));
  const code=item.type==="flight"?(item.flight||"Flight"):(isCheckIn?"C/I":(item.rosterCode||item.flight||""));
  let local="";
@@ -43,11 +44,18 @@ function agendaCard(item,date){
  return `<article class="hist-agenda-item ${k}"><span class="hist-event-icon">${k==="flight"?"✈":k==="off"?"○":k==="standby"?"S":k==="sick"?"✚":"D"}</span><div><strong>${esc(title)}</strong><span>${esc(code)}</span><p>${esc(time)}</p><small>${esc(meta)}</small></div></article>`;
 }
 function sortDayItems(rows){
- return [...rows].sort(function(a,b){
+ var hasRealCheckIn=rows.some(function(r){return r.rosterCode==="C/I"});
+ var seen=new Set();
+ var clean=rows.filter(function(r){
+   if(hasRealCheckIn&&r.rosterCode==="DUTY")return false;
+   var key=[r.date,r.rosterCode||r.flight,r.off||"",r.on||"",r.dep||"",r.arr||""].join("|");
+   if(seen.has(key))return false;seen.add(key);return true;
+ });
+ return clean.sort(function(a,b){
    var at=a.off||a.on||"99:99",bt=b.off||b.on||"99:99";
    if(at!==bt)return at.localeCompare(bt);
-   var ap=a.rosterCode==="DUTY"?0:(a.type==="flight"?1:2);
-   var bp=b.rosterCode==="DUTY"?0:(b.type==="flight"?1:2);
+   var ap=(a.rosterCode==="C/I"||a.rosterCode==="DUTY")?0:(a.type==="flight"?1:2);
+   var bp=(b.rosterCode==="C/I"||b.rosterCode==="DUTY")?0:(b.type==="flight"?1:2);
    return ap-bp;
  });
 }
