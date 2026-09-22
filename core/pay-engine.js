@@ -113,7 +113,7 @@ function parsePayReportText(text){
 async function readPayReport(file){
  if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
  const res=await window.CLA_ROSTER_ENGINE.pdfText(file);
- return {...parsePayReportText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
+ return {...parsePayReportText(res.text),fileName:file.name,pageCount:res.count};
 }
 function euroNumber(v){
  const s=String(v||"").trim().replace(/\s/g,"").replace(/\./g,"").replace(",",".");
@@ -263,7 +263,7 @@ async function readTravelExpenses(file,password=""){
  // Row-preserving extraction is essential because the statement's monthly total
  // sits below the trip table and must not be confused with an individual trip subtotal.
  const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password,{layout:"rows"});
- return {...parseTravelExpensesText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
+ return {...parseTravelExpensesText(res.text),fileName:file.name,pageCount:res.count};
 }
 
 const EXPENSE_IATA_COUNTRY={
@@ -339,7 +339,7 @@ function parseExpenseReportText(text){
 async function readExpenseReport(file,password=""){
  if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
  const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password,{layout:"rows"});
- return {...parseExpenseReportText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
+ return {...parseExpenseReportText(res.text),fileName:file.name,pageCount:res.count};
 }
 function parsePayslipText(text){
  const raw=String(text||"").replace(/\u00a0/g," ");
@@ -499,7 +499,7 @@ function parsePayslipText(text){
 async function readPayslip(file,password=""){
  if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
  const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password,{layout:"rows"});
- return {...parsePayslipText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
+ return {...parsePayslipText(res.text),fileName:file.name,pageCount:res.count};
 }
 function reconcileEstimate(estimate,payslip){
  if(!estimate||!payslip)return null;
