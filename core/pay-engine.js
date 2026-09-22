@@ -450,12 +450,38 @@ function parsePayslipText(text){
  const taxRow=findRow(/Employment\s+tax\s+deduction/i),taxNums=nums(taxRow);
  const taxRate=taxNums.length>=2?taxNums[taxNums.length-2]:null;
 
+ function nearbySmallAmount(anchorPattern,max=1000){
+   const m=flat.match(anchorPattern);
+   if(!m)return null;
+   const idx=m.index??-1;
+   if(idx<0)return null;
+   const after=flat.slice(idx,idx+220);
+   const candidates=nums(after).filter(v=>v>0&&v<max);
+   return candidates.length?candidates[0]:null;
+ }
  let extraPaymentProrata=lastAmount(/Extra\s+payment\s+prorata\s+amount/i);
  if(extraPaymentProrata==null)extraPaymentProrata=amountAfterRow(/Extra\s+payment\s+prorata\s+amount/i,"last");
+ if(extraPaymentProrata==null){
+   // Real EW payslips can split "Extra payment", "prorata amount" and the value
+   // into separate positioned text fragments. Search the flattened neighbourhood.
+   const m=flat.match(/Extra\s+payment[\s\S]{0,80}?prorata[\s\S]{0,80}?amount[\s\S]{0,80}?([0-9]+(?:[.,][0-9]{2}))/i);
+   if(m)extraPaymentProrata=num(m[1]);
+ }
+ if(extraPaymentProrata==null)extraPaymentProrata=nearbySmallAmount(/Extra\s+payment/i,1000);
+
  let flightMonetaryBenefits=lastAmount(/Flight\s+monetary\s+benefits/i);
  if(flightMonetaryBenefits==null)flightMonetaryBenefits=amountAfterRow(/Flight\s+monetary\s+benefits/i,"last");
+ if(flightMonetaryBenefits==null){
+   const m=flat.match(/Flight\s+monetary\s+benefits[\s\S]{0,100}?([0-9]+(?:[.,][0-9]{2}))/i);
+   if(m)flightMonetaryBenefits=num(m[1]);
+ }
+
  let monthlyPaymentAmount=lastAmount(/Monthly\s+payment\s+amount/i);
  if(monthlyPaymentAmount==null)monthlyPaymentAmount=amountAfterRow(/Monthly\s+payment\s+amount/i,"last");
+ if(monthlyPaymentAmount==null){
+   const m=flat.match(/Monthly\s+payment\s+amount[\s\S]{0,100}?([0-9]{4,}(?:[.,][0-9]{2}))/i);
+   if(m)monthlyPaymentAmount=num(m[1]);
+ }
  let taxCashBase=null;
  const taxBaseMatch=taxRow.match(/Employment\s+tax\s+deduction\s+([0-9][0-9.,]+)/i);
  if(taxBaseMatch)taxCashBase=num(taxBaseMatch[1]);
