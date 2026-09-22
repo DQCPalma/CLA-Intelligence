@@ -6,6 +6,7 @@ const MONTHS={jan:1,january:1,ene:1,enero:1,fev:2,feb:2,february:2,fevereiro:2,f
 const provider={airline:"Eurowings Europe",name:"Eurowings Europe"};
 const BASE_TZ={PMI:"Europe/Madrid",MAD:"Europe/Madrid",BCN:"Europe/Madrid",AGP:"Europe/Madrid",ALC:"Europe/Madrid",VLC:"Europe/Madrid",SVQ:"Europe/Madrid",BIO:"Europe/Madrid",LPA:"Atlantic/Canary",TFS:"Atlantic/Canary",TFN:"Atlantic/Canary",ACE:"Atlantic/Canary",FUE:"Atlantic/Canary"};
 const rosterTimeStandard="UTC";
+const TZ_FORMATTERS=new Map();
 const pad=n=>String(n).padStart(2,"0");
 const periodOf=(y,m)=>`${y}-${pad(m)}`;
 const iso=(day,period)=>{const [y,m]=period.split("-").map(Number);return `${y}-${pad(m)}-${pad(Number(day))}`};
@@ -18,7 +19,12 @@ function utcDate(date,time,rollover=false){
 }
 function localParts(date,time,timeZone,rollover=false){
   const dt=utcDate(date,time,rollover);if(!dt)return null;
-  const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(dt);
+  let fmt=TZ_FORMATTERS.get(timeZone);
+  if(!fmt){
+    fmt=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+    TZ_FORMATTERS.set(timeZone,fmt);
+  }
+  const parts=fmt.formatToParts(dt);
   const get=t=>parts.find(p=>p.type===t)?.value||"";
   return {date:`${get("year")}-${get("month")}-${get("day")}`,time:`${get("hour")}:${get("minute")}`,timeZone};
 }
@@ -79,30 +85,43 @@ function parseText(text,period){
 async function pdfText(file,password="",options={}){
   if(typeof pdfjsLib==="undefined")throw new Error("PDF engine unavailable");
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const params={data:new Uint8Array(await file.arrayBuffer())};
+  const params={data:new Uint8Array(await file.arrayBuffer()),disableFontFace:true,useSystemFonts:false};
   if(password)params.password=password;
-  const pdf=await pdfjsLib.getDocument(params).promise,out=[],pages=[];
-  const layout=options&&options.layout==="rows"?"rows":"columns";
-  for(let p=1;p<=pdf.numPages;p++){
-    const page=await pdf.getPage(p),content=await page.getTextContent(),viewport=page.getViewport({scale:1}),matrix=viewport.transform;
-    const items=content.items.filter(i=>i.str?.trim()).map(i=>{const x=i.transform[4],y=i.transform[5];return{x:matrix[0]*x+matrix[2]*y+matrix[4],y:matrix[1]*x+matrix[3]*y+matrix[5],s:i.str.trim()}});
-    const pageLines=[];
-    if(layout==="rows"){
-      const part=items.sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);
-      let y=null,line=[];
-      for(const item of part){if(y!==null&&Math.abs(item.y-y)>2){pageLines.push(line.join(" "));line=[]}line.push(item.s);y=item.y}
-      if(line.length)pageLines.push(line.join(" "));
-    }else{
-      for(let col=0;col<3;col++){
-        const part=items.filter(i=>i.x>=viewport.width*col/3&&i.x<viewport.width*(col+1)/3).sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);
+  let pdf=null;
+  try{
+    pdf=await pdfjsLib.getDocument(params).promise;
+    const out=[],pages=[];
+    const layout=options&&options.layout==="rows"?"rows":"columns";
+    for(let p=1;p<=pdf.numPages;p++){
+      const page=await pdf.getPage(p);
+      const content=await page.getTextContent();
+      const viewport=page.getViewport({scale:1}),matrix=viewport.transform;
+      const items=content.items.filter(i=>i.str?.trim()).map(i=>{const x=i.transform[4],y=i.transform[5];return{x:matrix[0]*x+matrix[2]*y+matrix[4],y:matrix[1]*x+matrix[3]*y+matrix[5],s:i.str.trim()}});
+      const pageLines=[];
+      if(layout==="rows"){
+        const part=items.sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);
         let y=null,line=[];
         for(const item of part){if(y!==null&&Math.abs(item.y-y)>2){pageLines.push(line.join(" "));line=[]}line.push(item.s);y=item.y}
         if(line.length)pageLines.push(line.join(" "));
+      }else{
+        for(let col=0;col<3;col++){
+          const part=items.filter(i=>i.x>=viewport.width*col/3&&i.x<viewport.width*(col+1)/3).sort((a,b)=>Math.abs(a.y-b.y)>2?a.y-b.y:a.x-b.x);
+          let y=null,line=[];
+          for(const item of part){if(y!==null&&Math.abs(item.y-y)>2){pageLines.push(line.join(" "));line=[]}line.push(item.s);y=item.y}
+          if(line.length)pageLines.push(line.join(" "));
+        }
       }
+      const pageText=pageLines.join("\n");
+      pages.push(pageText);out.push(...pageLines);
+      try{page.cleanup()}catch(_){}
     }
-    pages.push(pageLines.join("\n"));out.push(...pageLines);
+    return {text:out.join("\n"),pages,count:pdf.numPages};
+  }finally{
+    if(pdf){
+      try{await pdf.cleanup()}catch(_){}
+      try{await pdf.destroy()}catch(_){}
+    }
   }
-  return {text:out.join("\n"),pages,count:pdf.numPages};
 }
 async function readFile(file){
   const ext=(file.name.split(".").pop()||"").toLowerCase();
