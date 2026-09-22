@@ -136,77 +136,133 @@ function previousMonthKey(period){
 function parseTravelExpensesText(text){
  const raw=String(text||"").replace(/\u00a0/g," ");
  const compact=raw.replace(/[ \t]+/g," ");
- const flat=compact.replace(/\s+/g," ").trim();
  const rows=compact.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const categories=[],seen=new Set();
+ const flat=rows.join(" ");
+ const categories=[];
+ const seen=new Set();
 
  function pushCategory(code,label,amount){
-   const key=code+"|"+money(amount);
+   const n=money(amount);
+   if(!n)return;
+   const key=code+"|"+n;
    if(seen.has(key))return;
    seen.add(key);
-   categories.push({code,label:String(label||"").trim().replace(/\s+/g," "),amount:money(amount)});
+   categories.push({code,label:String(label||"").trim().replace(/\s+/g," "),amount:n});
  }
 
- // First look specifically for the payroll transfer accounts used by Eurowings Travel Expenses.
- // Keep this independent from PDF reading order: encrypted PDFs can return text in unusual sequences.
- for(const code of ["2040","2042"]){
-   const re=new RegExp("\\b"+code+"\\b[\\s\\S]{0,180}?([0-9][0-9.\\s]*,[0-9]{2})\\s*EUR","gi");
-   const vals=[...raw.matchAll(re)].map(m=>euroNumber(m[1])).filter(v=>v>0);
-   if(vals.length){
-     const label=code==="2040"?"International travel without overnight":"International travel with overnight";
-     pushCategory(code,label,Math.max(...vals));
+ // The authoritative total on Eurowings' statement is the final
+ // "Sum total / transfer payroll" section at the bottom of the document.
+ // Read this section row-by-row so trip subtotals (e.g. 340,16) can never be
+ // mistaken for the monthly payroll-transfer total (e.g. 812,54).
+ let transferAnchor=rows.findIndex(r=>/sum\s*total\s*\/\s*transfer\s*payroll/i.test(r));
+ if(transferAnchor<0)transferAnchor=rows.findIndex(r=>/transfer\s*payroll/i.test(r));
+ const transferRows=transferAnchor>=0
+   ? rows.slice(transferAnchor,Math.min(rows.length,transferAnchor+20))
+   : [];
+
+ let finalTransferTotal=0;
+ if(transferRows.length){
+   for(const line of transferRows){
+     const account=line.match(/^(2040|2042)\b\s+(.+?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/i);
+     if(account){
+       const code=account[1];
+       const label=code==="2040"?"International travel without overnight":"International travel with overnight";
+       pushCategory(code,label,euroNumber(account[3]));
+     }
+     const totalLine=line.match(/^Sum\s*total\b(?:\s*\/\s*transfer\s*payroll)?\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/i);
+     if(totalLine)finalTransferTotal=Math.max(finalTransferTotal,euroNumber(totalLine[1]));
+   }
+
+   // Row extraction can still place labels and numbers on adjacent rows.
+   const transferFlat=transferRows.join(" ");
+   for(const code of ["2040","2042"]){
+     const re=new RegExp("\\b"+code+"\\b\\s+[^0-9]{0,80}?([0-9][0-9.\\s]*,[0-9]{2})\\s*EUR","i");
+     const m=transferFlat.match(re);
+     if(m){
+       const label=code==="2040"?"International travel without overnight":"International travel with overnight";
+       pushCategory(code,label,euroNumber(m[1]));
+     }
+   }
+   const transferTotals=[...transferFlat.matchAll(/\bSum\s*total\b(?:\s*\/\s*transfer\s*payroll)?\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)]
+     .map(m=>euroNumber(m[1])).filter(n=>n>0);
+   if(transferTotals.length)finalTransferTotal=Math.max(finalTransferTotal,...transferTotals);
+ }
+
+ // Fallback for older extraction order / statement variants.
+ if(!categories.length){
+   for(const code of ["2040","2042"]){
+     const re=new RegExp("\\b"+code+"\\b[\\s\\S]{0,180}?([0-9][0-9.\\s]*,[0-9]{2})\\s*EUR","gi");
+     const vals=[...raw.matchAll(re)].map(m=>euroNumber(m[1])).filter(v=>v>0);
+     if(vals.length){
+       const label=code==="2040"?"International travel without overnight":"International travel with overnight";
+       pushCategory(code,label,Math.max(...vals));
+     }
    }
  }
 
- // Generic summary-account fallback.
- const transferIx=flat.toLowerCase().lastIndexOf("transfer payroll");
- const summaryFlat=transferIx>=0?flat.slice(transferIx):flat;
- for(const m of summaryFlat.matchAll(/\b(\d{4})\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9.\/\- ()]{2,90}?)\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)){
-   const code=m[1],amount=euroNumber(m[3]);
-   if(amount>0 && !/^20\d{2}$/.test(code))pushCategory(code,m[2],amount);
- }
+ const monthlyCategoryTotal=money(categories.reduce((a,x)=>a+x.amount,0));
 
- const totals=[];
- for(const m of flat.matchAll(/\bSum\s*total(?:\s*\/\s*transfer\s*payroll)?\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)){
-   const n=euroNumber(m[1]);if(n>0)totals.push(n);
- }
- const categoryTotal=money(categories.reduce((a,x)=>a+x.amount,0));
- const explicitMax=totals.length?money(Math.max(...totals)):0;
- let total=money(Math.max(categoryTotal,explicitMax));
+ // Generic fallback: the largest explicit total in the entire document.
+ const allTotals=[...flat.matchAll(/\bSum\s*total\b(?:\s*\/\s*transfer\s*payroll)?\s+([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/gi)]
+   .map(m=>euroNumber(m[1])).filter(n=>n>0);
+ const explicitMax=allTotals.length?money(Math.max(...allTotals)):0;
 
- // Last fallback: values close to the transfer-payroll section.
- if(!total&&transferIx>=0){
-   const tail=flat.slice(transferIx,transferIx+1000);
-   const vals=[...tail.matchAll(/([0-9][0-9.\s]*,[0-9]{2})\s*EUR\b/g)].map(m=>euroNumber(m[1])).filter(n=>n>0);
-   if(vals.length)total=money(Math.max(...vals));
- }
+ // Priority:
+ // 1) explicit final transfer total
+ // 2) sum of payroll accounts 2040 + 2042
+ // 3) largest explicit total in document
+ let total=money(finalTransferTotal || monthlyCategoryTotal || explicitMax);
 
- // Activity month = month represented by the trip dates, not the month when payroll transfers it.
+ // If the statement clearly has both payroll accounts, their sum is a useful
+ // integrity check. Prefer the explicit transfer total when the difference is only rounding.
+ const account2040=money(categories.filter(x=>x.code==="2040").reduce((a,x)=>a+x.amount,0));
+ const account2042=money(categories.filter(x=>x.code==="2042").reduce((a,x)=>a+x.amount,0));
+ const accountTotal=money(account2040+account2042);
+ if(accountTotal>0 && (!total || Math.abs(accountTotal-total)<=0.02))total=accountTotal;
+
+ // Activity month = month represented by the trip dates.
  const dateMatches=[...flat.matchAll(/\b(\d{2}\.\d{2}\.20\d{2})\b/g)].map(m=>m[1]);
  const monthCounts={};
  dateMatches.forEach(d=>{const k=monthKeyFromDateString(d);if(k)monthCounts[k]=(monthCounts[k]||0)+1});
  const activityMonth=Object.entries(monthCounts).sort((a,b)=>b[1]-a[1])[0]?.[0]||"";
 
+ // Payroll month appears in each trip row as "06 2026" in current EW statements.
  let payrollTransferMonth="";
- const pm=[...flat.matchAll(/\bPayroll\s*(0[1-9]|1[0-2])[\s\/.-]*(20\d{2})\b/gi)];
- if(pm.length){const m=pm[pm.length-1];payrollTransferMonth=m[2]+"-"+m[1]}
+ const payrollHits=[...flat.matchAll(/\bPayroll\b[\s\S]{0,80}?\b(0[1-9]|1[0-2])\s+(20\d{2})\b/gi)];
+ if(payrollHits.length){
+   const m=payrollHits[payrollHits.length-1];
+   payrollTransferMonth=m[2]+"-"+m[1];
+ }
+ if(!payrollTransferMonth){
+   const tripPayroll=[...rows.join(" ").matchAll(/\b(0[1-9]|1[0-2])\s+(20\d{2})\b/g)]
+     .filter(m=>m[2].startsWith("20"));
+   if(tripPayroll.length){
+     // Prefer the month after activity month when it is present.
+     const expected=activityMonth?nextMonthKey(activityMonth):"";
+     const hit=tripPayroll.map(m=>m[2]+"-"+m[1]).find(x=>x===expected);
+     if(hit)payrollTransferMonth=hit;
+   }
+ }
  if(!payrollTransferMonth&&activityMonth)payrollTransferMonth=nextMonthKey(activityMonth);
 
  const tripIds=[...flat.matchAll(/\b(7\d{8,})\b/g)].map(m=>m[1]);
  const tripCount=new Set(tripIds).size;
- const intlNoOvernight=money(categories.filter(x=>x.code==="2040"||/no\s*overn|without\s+overnight/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
- const intlOvernight=money(categories.filter(x=>x.code==="2042"||(/with\s+ove|with\s+overnight/i.test(x.label)&&!/without/i.test(x.label))).reduce((a,x)=>a+x.amount,0));
+ const intlNoOvernight=account2040 || money(categories.filter(x=>/no\s*overn|without\s+overnight/i.test(x.label)).reduce((a,x)=>a+x.amount,0));
+ const intlOvernight=account2042 || money(categories.filter(x=>(/with\s+ove|with\s+overnight/i.test(x.label)&&!/without/i.test(x.label))).reduce((a,x)=>a+x.amount,0));
 
  return {
    total,categories,activityMonth,payrollTransferMonth,tripCount,intlNoOvernight,intlOvernight,
+   transferTotal:money(finalTransferTotal),accountTotal,
    parsed:total>0,
-   parseMethod:categoryTotal>0?"summary-codes":explicitMax>0?"explicit-total":"fallback",
+   parseMethod:finalTransferTotal>0?"transfer-payroll-total":accountTotal>0?"summary-codes":explicitMax>0?"explicit-total":"fallback",
    source:"Eurowings Travel Expenses"
  };
 }
 async function readTravelExpenses(file,password=""){
  if(!window.CLA_ROSTER_ENGINE?.pdfText)throw new Error("PDF reader unavailable");
- const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password);
+ // Row-preserving extraction is essential because the statement's monthly total
+ // sits below the trip table and must not be confused with an individual trip subtotal.
+ const res=await window.CLA_ROSTER_ENGINE.pdfText(file,password,{layout:"rows"});
  return {...parseTravelExpensesText(res.text),fileName:file.name,pageCount:res.pages,text:res.text};
 }
 
